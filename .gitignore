@@ -1,0 +1,14 @@
+.next
+node_modules
+.env*
+!.env.example
+scratch
+library-files
+attachments
+generated_images
+shared
+.data
+*.tsbuildinfo
+
+next-env.d.ts
+.vercel/

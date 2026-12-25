@@ -1,0 +1,32 @@
+# Dear Cristiano
+
+Independent fan tribute built with Next.js App Router and Node 24. The workspace is the source of truth. The Vercel preview is a file upload, with no automatic Git deployments. No domain or production credentials are configured.
+
+## Run locally
+
+Run `npm ci`, then `npm run dev` on port 3000. Local mode creates a SQLite database and private media under .data. It starts empty. Use `npm run build` for the optimized build and `npm start` to serve it. Keep .env.local, .data and scratch private. The supplied workspace has a random ADMIN_SECRET. On a clean checkout, generate a unique one with `openssl rand -hex 32` and store it in .env.local.
+
+For a disposable local database only, run `npm test` with the local server running and FFmpeg installed. It posts a letter with a photo, moderates it, checks duplicate signatures and the capsule embargo, validates video and deletes the test account. Never run it against a live service. No seed contributions are bundled.
+
+## Review
+
+Open /#admin directly in a new tab. The moderator key is ADMIN_SECRET from the workspace .env.local. The staging environment was initialized with the same value for review. Rotate it in Vercel and redeploy after handover. Never use this shared credential for a public launch. The console includes moderation filters, report counts, fan suspension and reinstatement, and totals. Rejecting removes a post from public views. Suspensions hide the fan's contributions. Verify the actual retirement announcement manually before releasing the capsule. The release form accepts a cristianoronaldo.com or fpf.pt HTTPS link and requires confirmation. Release publishes approved entries and closes intake. This action is irreversible through the UI.
+
+## Data and privacy
+
+The staging deployment uses Supabase project oaoarlbnhnealbqlpaqk in Mumbai. Migration 001_tribute.sql is already applied. RLS is enabled with no browser grants. The tribute Edge Function authenticates the server using a random key digest and accepts only parameterized statements from allowed.json. Keep that file synchronized with route.ts. The function uses Supabase's internal Postgres connection and private bucket credentials. JWT validation at the function gateway is off because the function validates its own secret. Preview variables are TRIBUTE_EDGE (function URL), TRIBUTE_KEY (secret matching the digest) and ADMIN_SECRET. To rotate the function secret, generate 32 random bytes as hex, update the SHA-256 digest of the hex string in index.ts, deploy the function, update the Vercel variable and redeploy. The original key is private under scratch/key.
+
+Local and staging accounts use a random HttpOnly, SameSite cookie. Losing browser storage loses self-service access. Public rows exclude owner IDs. Signed media links expire after two minutes. Public counts refresh every 20 seconds and exclude suspended, sealed, unapproved and deleted submissions. Photos attached to letters count toward photos and letters but only once in total. The globe uses self-reported country centroids. The birth date stays in the browser.
+
+For the alternative direct Supabase adapter, provision a separate environment, apply the migration, enable anonymous Auth, and configure DATABASE_URL (TLS session or transaction pooler), NEXT_PUBLIC_SUPABASE_URL, NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY, SUPABASE_SERVICE_ROLE_KEY, and ADMIN_SECRET. Omit TRIBUTE_EDGE and TRIBUTE_KEY. This adapter uses Supabase Auth tokens and Supabase Storage. Test with the intended project before launch. Changing auth modes does not migrate browser identities.
+
+## Before public launch
+
+- Obtain licensed hero photography and clearance for branding and likeness. The cover is generated art, the audio is generated crowd ambience. Check historical copy against match reports before final publication. Real Madrid credits Ronaldo with 451 goals in 438 games. Other sources attribute a disputed strike differently.
+- Add recoverable fan accounts, MFA and role-based moderator access, audit logging, abuse escalation, bot challenges, legal review, age and parental consent policies, retention rules, contact information and a process for lost-device deletion.
+- Add video transcoding, scanning and metadata stripping before accepting untrusted public uploads. Current validation checks MP4 container and track durations, codecs, resolution and size. Photos are decoded and re-encoded with Sharp.
+- Load test and monitor. Move large galleries to tiled delivery and virtualized navigation, cache aggregated counts and move high-volume media to a dedicated processing pipeline. Current gallery batches are 100 contributions, and name search is limited to loaded batches. Position lookup searches all pages. The jersey uses unique position numbers with a flowing signature layout.
+- Translate the remaining panels. English, Portuguese and Spanish currently cover the opening screen and primary navigation. Test assistive technology and slower devices before release.
+- Verify backups, restore procedures, security headers, rate limits, privacy documentation and paid-service limits. Configure a production domain only after launch review.
+
+World geography uses Natural Earth via world-atlas, ISO country codes and gavinr/world-countries-centroids. Fonts are self-hosted through Fontsource. Career links are in app/cards.tsx.
