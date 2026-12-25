@@ -1,7 +1,8 @@
 import { useState } from "react";
 import { age } from "./data";
 import { events } from "./legacy/events";
-import sources from "./legacy/sources.json";
+import Link from "next/link";
+import { chapters } from "./legacy/chapters";
 import { Download } from "lucide-react";
 export function download(title: string, lines: string[], story = false) {
   const c = document.createElement("canvas");
@@ -63,81 +64,111 @@ export function downloadEra(birth: string) {
   if (lines.length) download("My Ronaldo Era", lines, true);
 }
 export function Timeline() {
-  const [birth, date] = useState(""),
+  const [birth, set] = useState(""),
     [index, choose] = useState(0);
-  const list = events.filter(([day]) => birth && day >= birth);
+  const max = new Date().toISOString().slice(0, 10);
+  const valid = birth >= "1900-01-01" && birth <= max;
+  const list = valid ? events.filter(([d]) => d >= birth) : [];
+  const [date, title, story, art] =
+    list[index] || events.find((e) => e[0] === "2016-07-10")!;
+  const milestone = chapters[art];
   return (
     <>
-      <label>
-        Your date of birth · stays on this device
-        <input
-          type="date"
-          value={birth}
-          min="1900-01-01"
-          max={new Date().toISOString().slice(0, 10)}
-          onChange={(e) => {
-            date(e.target.value);
-            choose(0);
-          }}
-        />
-      </label>
-      {birth && !list.length && (
-        <p>
-          Your story begins after our latest milestone. The next chapter is
-          yours.
-        </p>
-      )}
-      {list.length > 0 && (
-        <>
+      <div className="eraControls">
+        <label>
+          Your date of birth
+          <input
+            type="date"
+            required
+            value={birth}
+            min="1900-01-01"
+            max={max}
+            onChange={(e) => {
+              set(e.target.value);
+              choose(0);
+            }}
+          />
+        </label>
+        {list.length > 0 ? (
           <button className="primary" onClick={() => downloadEra(birth)}>
-            <Download size={17} /> Download Instagram Story
+            <Download size={16} />
+            Download Instagram Story
           </button>
-          <div className="moment">
-            <strong>{list[index][0].slice(0, 4)}</strong>
-            <h4>{list[index][1]}</h4>
-            <p>{list[index][2]}</p>
+        ) : (
+          <p>
+            {birth && !valid
+              ? "Choose a valid date in the past."
+              : birth
+                ? "Your story begins after our latest milestone."
+                : "Your timeline will appear here."}
+          </p>
+        )}
+      </div>
+      <div className="eraGrid">
+        <div className="eraFrame">
+          <div
+            className="eraPhoto"
+            style={{
+              backgroundImage:
+                "url(/legacy/" + (art < 4 ? "early" : "late") + ".webp)",
+              backgroundPosition:
+                (art % 2 ? "100%" : "0%") + " " + (art % 4 > 1 ? "100%" : "0%"),
+            }}
+          >
+            <span>{date.slice(0, 4)}</span>
           </div>
-          <div className="rows">
-            {list.map(([d, title], i) => (
-              <button
-                className={index === i ? "chosen" : ""}
-                key={d}
-                onClick={(e) => {
-                  choose(i);
-                  e.currentTarget
-                    .closest(".sheet")
-                    ?.querySelector(".moment")
-                    ?.scrollIntoView({ block: "center" });
-                }}
-              >
-                <small>{d}</small>
-                {title}
-                <b className="ml-auto">Age {age(birth, d)}</b>
-              </button>
-            ))}
+          <div className="eraCopy" key={date} aria-live="polite">
+            <small className="kicker">
+              {list.length
+                ? "Age " + age(birth, date)
+                : "A moment from the archive"}{" "}
+              · {milestone.club}
+            </small>
+            <h3>{title}</h3>
+            <p>{story}</p>
+            <Link className="textLink" href={"/write#write-" + date}>
+              Write about this moment ↗
+            </Link>
           </div>
-          <small>
-            Career references ·{" "}
-            <a
-              href="https://www.realmadrid.com/en-US/the-club/history/football-legends/cristiano-ronaldo-dos-santos-aveiro"
-              target="_blank"
-            >
-              Real Madrid
-            </a>{" "}
-            ·{" "}
-            <a
-              href="https://www.manutd.com/en/players-and-staff/detail/cristiano-ronaldo"
-              target="_blank"
-            >
-              Manchester United
-            </a>{" "}
-            ·{" "}
-            <a href={sources[6][1]} target="_blank">
-              UEFA
-            </a>
-          </small>
-        </>
-      )}
+        </div>
+        {list.length ? (
+          <div className="eraChoices">
+            <h3>Your {list.length} moments</h3>
+            <div>
+              {list.map(([d, t], i) => (
+                <button
+                  aria-pressed={index === i}
+                  key={d}
+                  onClick={() => {
+                    choose(i);
+                    if (innerWidth < 800)
+                      document.querySelector(".eraFrame")?.scrollIntoView();
+                  }}
+                >
+                  <small>{d}</small>
+                  <span>{t}</span>
+                  <b>Age {age(birth, d)}</b>
+                </button>
+              ))}
+            </div>
+          </div>
+        ) : (
+          <div className="eraIdeas">
+            <div className="eyebrow">
+              <i />A lifetime of memories
+            </div>
+            <h3>Who watched with you?</h3>
+            <p>
+              Think back to the living room, the café or the little screen under
+              your blanket. One date is enough to trace your own path through
+              the years.
+            </p>
+            <Link className="textLink" href="/legacy">
+              Explore the Legacy ↗
+            </Link>
+          </div>
+        )}
+      </div>
     </>
   );
 }

@@ -32,7 +32,6 @@
   transform-origin: left;
   transform: scaleX(0);
 }
-.legacyBar,
 .storyTools,
 .sectionTop,
 .results,
@@ -43,20 +42,6 @@
   align-items: center;
   justify-content: space-between;
   gap: 20px;
-}
-.legacyBar {
-  position: absolute;
-  inset: 0 0 auto;
-  height: 88px;
-  z-index: 2;
-  padding: 0 var(--edge);
-  background: linear-gradient(#000e, #0005 55%, transparent);
-}
-.jump {
-  display: flex;
-  gap: 3vw;
-  font-size: 14px;
-  font-weight: 650;
 }
 .legacy .circle {
   border: 1px solid #ffffff60;
@@ -563,12 +548,8 @@
   }
 }
 @media (max-width: 850px) {
-  .jump,
   .caption {
     display: none;
-  }
-  .legacyBar {
-    height: 76px;
   }
   .prologue {
     min-height: 565px;
@@ -615,19 +596,6 @@
 @media (max-width: 640px) {
   .legacy {
     --edge: 6vw;
-  }
-  .legacyBar .circle {
-    height: 33px;
-    width: 33px;
-  }
-  .legacyBar .brand {
-    font-size: 17px;
-  }
-  .legacyBar > div:last-child {
-    gap: 12px;
-  }
-  .legacyBar .sound {
-    letter-spacing: 0.08em;
   }
   .prologue {
     padding: 0 var(--edge) 32px;
@@ -763,14 +731,5 @@
   }
   .begin .primary {
     padding: 0 12px;
-  }
-  .legacyBar .brand {
-    font-size: 15px;
-  }
-  .legacyBar .brand img {
-    width: 22px;
-  }
-  .legacyBar .sound {
-    font-size: 8px;
   }
 }

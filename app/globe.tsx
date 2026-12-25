@@ -5,14 +5,22 @@ import map from "world-atlas/land-110m.json";
 import world from "./world.json";
 export default function Globe({
   marks,
+  region,
   choose,
 }: {
   marks: string[];
+  region: string;
   choose: (code: string) => void;
 }) {
+  const pick = useRef(choose);
+  useEffect(() => {
+    pick.current = choose;
+  }, [choose]);
+  const focus = useRef<(code: string) => void>(() => {});
   const root = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const el = root.current!;
+    el.replaceChildren();
     let renderer: T.WebGLRenderer;
     try {
       renderer = new T.WebGLRenderer({ alpha: true, antialias: true });
@@ -23,7 +31,7 @@ export default function Globe({
     const scene = new T.Scene(),
       camera = new T.PerspectiveCamera(40, 1, 0.1, 80);
     camera.position.z = 3.15;
-    renderer.setSize(320, 320);
+    renderer.setSize(480, 480);
     renderer.setPixelRatio(Math.min(2, devicePixelRatio));
     el.append(renderer.domElement);
     const canvas = document.createElement("canvas");
@@ -35,17 +43,40 @@ export default function Globe({
     const land: any = feature(map as any, map.objects.land as any);
     ctx.fillStyle = "#b09564";
     for (const poly of land.features[0].geometry.coordinates) {
-      ctx.beginPath();
+      // Keep each coastline continuous across the 180° meridian. Repeat
+      // wrapped shapes on the other edge of the equirectangular texture.
+      const path = new Path2D();
+      let wrapped = false;
       for (const ring of poly) {
-        ring.forEach(([lon, lat]: number[], i: number) =>
-          ctx[i ? "lineTo" : "moveTo"](
-            ((lon + 180) / 360) * 2048,
+        let offset = 0;
+        ring.forEach(([lon, lat]: number[], i: number) => {
+          if (i) {
+            const gap = lon - ring[i - 1][0];
+            if (Math.abs(gap) > 180) {
+              offset -= Math.sign(gap) * 360;
+              wrapped = true;
+            }
+          }
+          path[i ? "lineTo" : "moveTo"](
+            ((lon + offset + 180) / 360) * 2048,
             ((90 - lat) / 180) * 1024,
-          ),
-        );
-        ctx.closePath();
+          );
+        });
+        if (offset && ring[0][1] < -60) {
+          path.lineTo(2048, 1024);
+          path.lineTo(0, 1024);
+        }
+        path.closePath();
       }
-      ctx.fill("evenodd");
+      ctx.fill(path, "evenodd");
+      if (wrapped) {
+        ctx.save();
+        ctx.translate(2048, 0);
+        ctx.fill(path, "evenodd");
+        ctx.translate(-4096, 0);
+        ctx.fill(path, "evenodd");
+        ctx.restore();
+      }
     }
     ctx.fillStyle = "#07070777";
     for (let i = 0; i < 2048; i += 8) {
@@ -76,7 +107,7 @@ export default function Globe({
       );
       sphere.add(mesh);
     });
-    sphere.rotation.order = "YXZ";
+    sphere.rotation.order = "XYZ";
     sphere.rotation.y = -Math.PI / 2;
     let dragging = false,
       x = 0,
@@ -116,10 +147,34 @@ export default function Globe({
         camera,
       );
       const code = ray.intersectObject(sphere, true)[0]?.object.name;
-      if (code) choose(code);
+      if (code) pick.current(code);
+    };
+    focus.current = (code) => {
+      cancelAnimationFrame(frame);
+      const point = world[code as keyof typeof world] || [0, 16];
+      const y0 = sphere.rotation.y,
+        x0 = sphere.rotation.x;
+      const offset = (-(point[0] + 90) * Math.PI) / 180 - y0;
+      const dy = Math.atan2(Math.sin(offset), Math.cos(offset));
+      const dx = (point[1] * Math.PI) / 180 - x0;
+      const start = performance.now();
+      function pan(time: number) {
+        const p = Math.min(1, Math.max(0, (time - start) / 650));
+        const t = 1 - Math.pow(1 - p, 3);
+        if (dragging) return;
+        sphere.rotation.y = y0 + t * dy;
+        sphere.rotation.x = x0 + t * dx;
+        draw();
+        if (p < 1) frame = requestAnimationFrame(pan);
+      }
+      pan(
+        start +
+          (matchMedia("(prefers-reduced-motion: reduce)").matches ? 650 : 0),
+      );
     };
     draw();
     return () => {
+      focus.current = () => {};
       cancelAnimationFrame(frame);
       el.onpointerdown = el.onpointermove = el.onpointerup = null;
       renderer.domElement.remove();
@@ -131,6 +186,7 @@ export default function Globe({
       renderer.dispose();
     };
   }, [marks.join()]);
+  useEffect(() => focus.current(region), [region, marks.join()]);
   return (
     <div
       ref={root}

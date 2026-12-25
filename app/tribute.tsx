@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useState, useRef } from "react";
+import { useEffect, useState } from "react";
 import {
   Globe,
   ChevronDown,
@@ -8,37 +8,15 @@ import {
   ArrowDown,
   Menu,
   X,
-  ArrowUpRight,
   Play,
-  Heart,
-  Mail,
-  Earth,
-  Shirt,
-  Camera,
-  Calendar,
-  Video,
-  Lock,
-  History,
 } from "lucide-react";
-import { features, Stats } from "./data";
-import dynamic from "next/dynamic";
+import { features } from "./data";
+import { useRouter } from "next/navigation";
+import { End, HomeIndex, useStats } from "./site";
+import { pathFor } from "./destinations";
 import { SoundButton } from "./sound";
 import Link from "next/link";
 import Image from "next/image";
-const Panel = dynamic(() => import("./panel"), {
-  loading: () => <p>Loading…</p>,
-});
-const icons = [
-  Mail,
-  Earth,
-  History,
-  Camera,
-  Calendar,
-  Video,
-  Shirt,
-  Lock,
-  BookUser,
-];
 const languages = {
   EN: [
     "Home",
@@ -104,47 +82,29 @@ const languages = {
     "Del mundo a Madeira",
   ],
 };
-export default function Tribute({ letter = "" }: { letter?: string }) {
+export default function Tribute() {
   const [lang, setLang] = useState<keyof typeof languages>("EN"),
     t = languages[lang];
-  const [view, set] = useState(letter ? "Read" : ""),
-    [menu, toggle] = useState(""),
-    [stats, update] = useState<Stats>();
-  const dialog = useRef<HTMLDialogElement>(null);
-  function open(v: string) {
-    toggle("");
-    set(v);
-    if (!v && (letter || /^#(era|write)/.test(location.hash)))
-      history.replaceState({}, "", "/");
-  }
-  useEffect(() => {
-    const d = dialog.current!;
-    if (view) {
-      if (!d.open) d.showModal();
-      d.scrollTop = 0;
-    } else {
-      d.close();
-    }
-  }, [view]);
+  const [menu, toggle] = useState("");
+  const stats = useStats();
+  const router = useRouter();
   useEffect(() => {
     document.documentElement.lang = lang.toLowerCase();
+    return () => {
+      document.documentElement.lang = "en";
+    };
   }, [lang]);
   useEffect(() => {
-    const load = () =>
-      fetch("/api?mode=stats")
-        .then((r) => r.ok && r.json())
-        .then((s) => s && update(s))
-        .catch(() => {});
-    load();
-    const timer = setInterval(load, 20000);
-    return () => clearInterval(timer);
-  }, [view]);
-  useEffect(() => {
-    const hash = location.hash;
-    if (hash === "#admin") set("Admin");
-    if (hash.startsWith("#write")) set("Write");
-    if (hash === "#era") set("My Ronaldo Era");
-  }, []);
+    function redirect() {
+      const hash = location.hash;
+      if (hash === "#admin") router.replace("/admin");
+      if (hash === "#era") router.replace("/my-ronaldo-era");
+      if (hash.startsWith("#write")) router.replace("/write" + hash);
+    }
+    redirect();
+    window.addEventListener("hashchange", redirect);
+    return () => window.removeEventListener("hashchange", redirect);
+  }, [router]);
   useEffect(() => {
     const key = (e: KeyboardEvent) => {
       if (e.key === "Escape") toggle("");
@@ -160,18 +120,14 @@ export default function Tribute({ letter = "" }: { letter?: string }) {
       );
     return () => window.removeEventListener("keydown", key);
   }, []);
-  const nav = (i: number) =>
-    i === 2 ? (
-      <Link href="/legacy" key={i}>
-        {t[3]}
-      </Link>
-    ) : (
-      <button key={i} onClick={() => open(features[i])}>
-        {i < 3 ? t[i + 1] : features[i]}
-      </button>
-    );
+  const nav = (i: number) => (
+    <Link key={i} href={pathFor(features[i])} onClick={() => toggle("")}>
+      {i < 3 ? t[i + 1] : features[i]}
+    </Link>
+  );
   return (
     <main onClick={() => toggle("")}>
+      <div className="pageProgress" aria-hidden />
       <section className="hero">
         <div className="art">
           <Image
@@ -222,10 +178,10 @@ export default function Tribute({ letter = "" }: { letter?: string }) {
                 </aside>
               )}
             </div>
-            <button className="passport" onClick={() => open("Fan Passport")}>
+            <Link className="passport" href="/fan-passport">
               <BookUser size={17} />
               {t[5]}
-            </button>
+            </Link>
             <button
               aria-label="Navigation"
               className="mobile"
@@ -271,10 +227,10 @@ export default function Tribute({ letter = "" }: { letter?: string }) {
             </svg>
           </div>
           <div className="actions">
-            <button className="primary" onClick={() => open("Write")}>
+            <Link className="primary" href="/write">
               <Feather size={19} />
               {t[11]}
-            </button>
+            </Link>
             <Link href="/legacy" className="secondary">
               <Play size={15} fill="currentColor" />
               {t[12]}
@@ -282,18 +238,28 @@ export default function Tribute({ letter = "" }: { letter?: string }) {
           </div>
         </div>
         <div className="base">
-          <button className="live" onClick={() => open("Statistics")}>
+          <Link className="live" href="/statistics">
             <i />
             {stats ? (
               <>
-                <b>{stats.letters.toLocaleString()}</b> {t[15]}
+                <b>{stats.letters.toLocaleString()}</b>{" "}
+                {stats.letters === 1
+                  ? lang === "EN"
+                    ? "letter"
+                    : "carta"
+                  : t[15]}
                 <em />
-                <b>{stats.countries}</b> {t[16]}
+                <b>{stats.countries}</b>{" "}
+                {stats.countries === 1
+                  ? lang === "EN"
+                    ? "country"
+                    : "país"
+                  : t[16]}
               </>
             ) : (
               "Global statistics"
             )}
-          </button>
+          </Link>
           <a className="scroll" href="#world">
             <ArrowDown size={17} />
             {t[13]}
@@ -301,66 +267,8 @@ export default function Tribute({ letter = "" }: { letter?: string }) {
           <SoundButton label={t[14]} />
         </div>
       </section>
-      <section id="world">
-        <div className="eyebrow justify-center">
-          <Heart size={16} color="#e21b2c" /> {t[18]}
-        </div>
-        <h2>“{t[17]}”</h2>
-        <div className="grid md:grid-cols-3 gap-3">
-          {features.map((f, i) => {
-            const Icon = icons[i];
-            if (i === 2)
-              return (
-                <Link href="/legacy" key={f}>
-                  <Icon />
-                  {f}
-                  <ArrowUpRight className="ml-auto" />
-                </Link>
-              );
-            return (
-              <button key={f} onClick={() => open(f)}>
-                <Icon />
-                {f}
-                <ArrowUpRight className="ml-auto" />
-              </button>
-            );
-          })}
-        </div>
-        <button
-          className="primary mx-auto mt-9"
-          onClick={() => open("Statistics")}
-        >
-          Global statistics <ArrowUpRight size={16} />
-        </button>
-      </section>
-      <footer>
-        Independent fan-made tribute. No official affiliation with Cristiano
-        Ronaldo.{" "}
-        <button onClick={() => open("Privacy")}>Privacy & credits</button>
-      </footer>
-      <dialog
-        ref={dialog}
-        aria-label={view}
-        onCancel={() => open("")}
-        onClick={(e) => {
-          if (e.target === dialog.current) open("");
-        }}
-      >
-        <div className="sheet">
-          <button aria-label="Close" className="close" onClick={() => open("")}>
-            <X size={20} />
-          </button>
-          {view && (
-            <Panel
-              key={view}
-              view={view}
-              open={open}
-              stats={stats}
-              letter={letter}
-            />
-          )}
-        </div>
-      </dialog>
+      <HomeIndex stats={stats} quote={t[17]} from={t[18]} />
+      <End />
     </main>
   );
 }

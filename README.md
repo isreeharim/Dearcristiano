@@ -10,7 +10,7 @@ For a disposable local database only, run `npm test` with the local server runni
 
 ## Review
 
-Open /#admin directly in a new tab. The moderator key is ADMIN_SECRET from the workspace .env.local. The staging environment was initialized with the same value for review. Rotate it in Vercel and redeploy after handover. Never use this shared credential for a public launch. The console includes moderation filters, report counts, fan suspension and reinstatement, and totals. Rejecting removes a post from public views. Suspensions hide the fan's contributions. Verify the actual retirement announcement manually before releasing the capsule. The release form accepts a cristianoronaldo.com or fpf.pt HTTPS link and requires confirmation. Release publishes approved entries and closes intake. This action is irreversible through the UI.
+Open /admin directly in a new tab. The moderator key is ADMIN_SECRET from the workspace .env.local. The staging environment was initialized with the same value for review. Rotate it in Vercel and redeploy after handover. Never use this shared credential for a public launch. The console includes moderation filters, report counts, fan suspension and reinstatement, and totals. Rejecting removes a post from public views. Suspensions hide the fan's contributions. Verify the actual retirement announcement manually before releasing the capsule. The release form accepts a cristianoronaldo.com or fpf.pt HTTPS link and requires confirmation. Release publishes approved entries and closes intake. This action is irreversible through the UI.
 
 ## Data and privacy
 
@@ -26,7 +26,7 @@ For the alternative direct Supabase adapter, provision a separate environment, a
 - Add recoverable fan accounts, MFA and role-based moderator access, audit logging, abuse escalation, bot challenges, legal review, age and parental consent policies, retention rules, contact information and a process for lost-device deletion.
 - Add video transcoding, scanning and metadata stripping before accepting untrusted public uploads. Current validation checks MP4 container and track durations, codecs, resolution and size. Photos are decoded and re-encoded with Sharp.
 - Load test and monitor. Move large galleries to tiled delivery and virtualized navigation, cache aggregated counts and move high-volume media to a dedicated processing pipeline. Current gallery batches are 100 contributions, and name search is limited to loaded batches. Position lookup searches all pages. The jersey uses unique position numbers with a flowing signature layout.
-- Translate the remaining panels. English, Portuguese and Spanish currently cover the opening screen and primary navigation. Test assistive technology and slower devices before release.
+- Translate the remaining pages. English, Portuguese and Spanish currently cover the opening screen and primary navigation. Test assistive technology and slower devices before release.
 - Verify backups, restore procedures, security headers, rate limits, privacy documentation and paid-service limits. Configure a production domain only after launch review.
 
 World geography uses Natural Earth via world-atlas, ISO country codes and gavinr/world-countries-centroids. Fonts are self-hosted through Fontsource. Career links are in app/cards.tsx.
@@ -36,3 +36,12 @@ World geography uses Natural Earth via world-atlas, ISO country codes and gavinr
 The /legacy route has seven illustrated chapters. The chapter highlights reference dates in app/legacy/events.ts. The same events supply the full timeline, the letter form and My Ronaldo Era. Keep the dates unique, in ascending ISO order, with the zero-based chapter index as the fourth field. The art files early.webp and late.webp each contain four scenes in reading order. The opening cup.webp and chapter scenes are generated illustrations.
 
 Run `node tests/legacy.cjs` with the local app running. Set CHROMIUM_PATH for Chromium installations outside /usr/bin/chromium. BASE defaults to http://localhost:3000. The test checks audio continuity, chapter selection, filters, age calculations, the prefilled letter and a story download on phone and desktop widths. It submits no fan data.
+
+
+## Fan experiences
+
+The homepage links to /letters, /fan-earth, /legacy, /infinite-seven, /my-ronaldo-era, /seven-seconds, /global-jersey, /final-letter and /fan-passport. /statistics shows published counts and /privacy explains data use and credits. /write accepts a #write-YYYY-MM-DD link from the career archive. /letters/[id] displays an approved public letter. The old /#admin and /#era shortcuts still redirect.
+
+Manage the order and text of the experiences in app/destinations.ts. The WebP covers in public/tribute are AI-generated illustrations arranged in two 2×2 sheets. They are independent of the live collections and never contribute to their counts.
+
+Run `node tests/experiences.cjs` after `npm test` on a disposable local installation. The browser test uses the seven-second fixture produced by the API test. It creates a temporary contributor, approves a letter, checks discovery, submits the other four types, and erases the test passport.

@@ -51,12 +51,12 @@ const { chromium } = require("playwright-core"),
       assert.equal(await loc(".yourAge").textContent(), "Age 15");
       await click(".dates summary");
       await click(".match a");
-      await loc("dialog input[name=memory]").waitFor();
+      await loc("input[name=memory]").waitFor();
       assert.equal(
         await loc("input[name=memory]").inputValue(),
         "The Wolfsburg comeback",
       );
-      await p.keyboard.press("Escape");
+      await click(".siteBar .brand");
       await click(".actions .secondary");
       await p.waitForURL("**/legacy");
       await click(".sectionTop button");
@@ -66,12 +66,12 @@ const { chromium } = require("playwright-core"),
         click(".birthbox p button"),
       ]);
       assert.equal(file.suggestedFilename(), "Dear-Cristiano.png");
-      await click(".legacyBar .brand");
+      await click(".siteBar .brand");
       await p.waitForURL((process.env.BASE || "http://localhost:3000") + "/");
-      await p.getByText("My Ronaldo Era", { exact: true }).first().click();
-      await loc("dialog input[type=date]").fill("1990-01-01");
-      await loc(".moment").waitFor();
-      await click('dialog a[href="/legacy"]');
+      await click('.tileGrid a[href="/my-ronaldo-era"]');
+      await loc("input[type=date]").fill("1990-01-01");
+      await loc(".eraCopy").waitFor();
+      await click(' .coverActions a[href="/legacy"]');
       await p.waitForURL("**/legacy");
       await loc(".prologue").waitFor();
       assert.notEqual(

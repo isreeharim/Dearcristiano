@@ -3,6 +3,7 @@ import "@fontsource/anton/latin.css";
 import "@fontsource-variable/manrope/index.css";
 import "@fontsource/oooh-baby/latin.css";
 import "./style.css";
+import "./tribute.css";
 export const metadata = {
   title: "Dear Cristiano — A Global Fan Tribute",
   description:

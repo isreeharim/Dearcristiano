@@ -1,715 +1,634 @@
-import { useEffect, useState } from "react";
+"use client";
 import Link from "next/link";
-import { events } from "./legacy/events";
-import { motion } from "framer-motion";
-import { ArrowLeft, Download, Feather, Share2 } from "lucide-react";
+import { useState, useEffect, useRef } from "react";
+import {
+  ArrowRight,
+  ArrowDown,
+  ArrowUpRight,
+  BookUser,
+  Camera,
+  Check,
+  ChevronDown,
+  Feather,
+  Globe2,
+  Lock,
+  Search,
+  Shirt,
+  Video,
+} from "lucide-react";
 import dynamic from "next/dynamic";
-import { Timeline, download } from "./cards";
+import { End, SiteBar, Photo, NextPage, Totals, useStats } from "./site";
+import { destination } from "./destinations";
+import { Entry, Profile, Kind, country } from "./data";
+import { api, fields } from "./client";
+import { events } from "./legacy/events";
+import { Compose, Sent, Prompt } from "./compose";
+import { Cards, CountrySelect, Read, Passport } from "./contributions";
 import { Gallery } from "./gallery";
-import { api, fields, privateMedia } from "./client";
-import { Entry, Kind, Profile, Stats, countries, country } from "./data";
+import { Timeline } from "./cards";
+import { Moderation } from "./moderation";
 const Globe = dynamic(() => import("./globe"), {
   ssr: false,
   loading: () => <p>Loading globe…</p>,
 });
 const types: Record<string, Kind> = {
   Letters: "Letter",
+  Write: "Letter",
   "The Infinite Seven": "Photo",
   "Seven Seconds": "Video",
   "The Global Jersey": "Signature",
   "The Final Letter": "Capsule",
 };
-const ctas = {
-  Letter: "Write Your Letter",
-  Photo: "Add your photo",
-  Video: "Upload a video",
-  Signature: "Sign the jersey",
-  Capsule: "Seal a message",
+const icons = {
+  Letter: Feather,
+  Photo: Camera,
+  Video: Video,
+  Signature: Shirt,
+  Capsule: Lock,
 };
-const hints = {
-  Letter: "A growing collection of letters from around the world.",
-  Photo:
-    "One number, thousands of possible memories. Each approved photo fills a tile.",
-  Video: "Seven seconds to tell Cristiano what he means to you.",
-  Signature:
-    "Add your name to the No. 7. Every signature has a unique position.",
-  Capsule:
-    "A time capsule for retirement day. Only moderators can read your message until an official announcement and manual release.",
-};
-function Media({ row, secret = "" }: { row: Entry; secret?: string }) {
-  const [src, set] = useState("");
-  useEffect(() => {
-    if (!row.media) return;
-    if (!secret && row.status === "approved") {
-      set("/api?mode=media&id=" + row.id);
-      return;
-    }
-    let active = true,
-      url = "";
-    privateMedia(row.id, secret)
-      .then((s) => {
-        url = s;
-        if (active) set(s);
-        else URL.revokeObjectURL(s);
-      })
-      .catch(() => set("error"));
-    return () => {
-      active = false;
-      if (url) URL.revokeObjectURL(url);
-    };
-  }, [row.id, secret]);
-  return !src ? null : src === "error" ? (
-    <small>Unavailable</small>
-  ) : row.media === "mp4" ? (
-    <video src={src} controls playsInline />
-  ) : (
-    <img src={src} alt={"Shared by " + row.name} />
+const memories = ["2008-05-21", "2016-07-10", "2018-04-03"].map((date) =>
+  events.find((e) => e[0] === date)!,
+);
+function Memories() {
+  return (
+    <section className="inspire">
+      <div className="eyebrow">
+        <i />
+        Start with a memory
+      </div>
+      <h3>Where were you?</h3>
+      <div className="memoryRow">
+        {memories.map(([d, title, , i]) => (
+          <Link key={d} href={"/write#write-" + d}>
+            <span
+              className="memoryArt"
+              style={{
+                backgroundPosition:
+                  (i % 2 ? "100%" : "0%") + " " + (i >= 2 ? "100%" : "0%"),
+              }}
+            />
+            <span>
+              <small className="kicker">{d.slice(0, 4)}</small>
+              {title}
+            </span>
+            <ArrowUpRight size={18} />
+          </Link>
+        ))}
+      </div>
+    </section>
+  );
+}
+function Capsule() {
+  return (
+    <div className="steps">
+      {[
+        [
+          "Write",
+          "Tell him what stayed with you long after the final whistle.",
+        ],
+        [
+          "Seal",
+          "Moderators review your message. Find your own copy in Fan Passport.",
+        ],
+        [
+          "Open",
+          "After an official retirement announcement, the team can open the capsule and publish approved messages.",
+        ],
+      ].map(([title, copy], i) => (
+        <div key={title}>
+          <small className="kicker">0{i + 1}</small>
+          <h4>{title}</h4>
+          <p>{copy}</p>
+        </div>
+      ))}
+    </div>
+  );
+}
+function SevenTips() {
+  return (
+    <div className="tips">
+      <div>
+        <div className="eyebrow">
+          <i />
+          Before you record
+        </div>
+        <h3>One breath. Seven seconds.</h3>
+        <p>
+          Find a quiet place, face the light and record a short message in your
+          own language. Save it as a seven-second H.264 MP4 under 4 MB.
+        </p>
+      </div>
+      <Prompt short />
+    </div>
+  );
+}
+function Privacy() {
+  return (
+    <section className="privacy">
+      <div className="eyebrow">
+        <i />
+        Dear Cristiano
+      </div>
+      <h1>
+        Privacy & credits<span>.</span>
+      </h1>
+      {[
+        [
+          "Your contribution",
+          "We store your browser identity, display name, chosen country, submissions and moderation status. Approved contributions are public. Choose a nickname and leave private details out of your messages. Only submit media you have permission to share.",
+        ],
+        [
+          "Your location",
+          "Only the country you select appears on Fan Earth. We don’t need your device location. Your birth date stays on your device. Uploaded photos are re-encoded, but videos can include metadata. Remove identifying information before sharing.",
+        ],
+        [
+          "Your control",
+          "You can delete any contribution or erase your entire passport on the browser you used to join. Clearing site data or switching devices can remove your access. Signed media links expire after two minutes. We cannot recall downloaded copies.",
+        ],
+        [
+          "Community review",
+          "Moderators check submissions before publication. The Final Letter stays private to you and the review team until a manual release. Report concerns from the contribution page. Request limits use short-lived hashed identifiers.",
+        ],
+        [
+          "Independent tribute",
+          "Dear Cristiano is an independent, fan-made project with no endorsement by Cristiano Ronaldo, his clubs or the national team. The cover, chapter and experience illustrations are AI-generated. The homepage audio comes from a supplied video. The artwork is separate from the real fan collections.",
+        ],
+        [
+          "Sources",
+          "The map uses Natural Earth via World Atlas and Gavin Rehkemper’s country centroids. Visit The Legacy for career references. Typography uses Anton, Manrope and Oooh Baby.",
+        ],
+      ].map(([title, copy]) => (
+        <div key={title}>
+          <h3>{title}</h3>
+          <p>{copy}</p>
+        </div>
+      ))}
+      <Link className="primary" href="/fan-passport">
+        Manage my data <ArrowRight size={17} />
+      </Link>
+    </section>
   );
 }
 export default function Panel({
   view,
-  open,
-  stats,
-  letter,
+  letter = "",
 }: {
   view: string;
-  open: (v: string) => void;
-  stats?: Stats;
-  letter: string;
+  letter?: string;
 }) {
+  const item = destination(view),
+    kind = types[view],
+    passport = view === "Fan Passport",
+    earth = view === "Fan Earth",
+    statsPage = view === "Statistics",
+    era = view === "My Ronaldo Era",
+    readOnly = view === "Read",
+    write = view === "Write";
+  const stats = useStats(statsPage || earth);
   const [fan, setFan] = useState<Profile>(),
     [mine, setMine] = useState<Entry[]>([]),
     [rows, setRows] = useState<Entry[]>([]),
     [detail, read] = useState<Entry>(),
-    [form, write] = useState<Kind>(),
-    [busy, setBusy] = useState(false),
-    [msg, note] = useState(""),
-    [region, select] = useState(""),
-    [earth, map] = useState<{ country: string; count: number }[]>([]),
-    [release, setRelease] = useState(""),
+    [composing, create] = useState(write),
+    [sent, finish] = useState(false),
+    [region, setRegion] = useState(""),
+    [totals, setTotals] = useState<Record<string, number>>({}),
+    [release, announce] = useState(""),
+    [term, search] = useState(""),
+    [busy, wait] = useState(true),
     [loaded, ready] = useState(false),
+    [error, fail] = useState(""),
     [more, next] = useState(false),
-    [secret, auth] = useState(""),
-    [status, filter] = useState("pending"),
-    [analytics, counts] = useState<{ status: string; total: number }[]>([]);
-  const kind = types[view],
-    writing = view === "Write" ? "Letter" : form,
-    passport = view === "Fan Passport",
-    admin = view === "Admin";
-  const join = passport && !fan;
-  function fail(e: Error) {
-    note(e.message);
-  }
+    [attempt, retry] = useState(0);
+  const returning = useRef(0);
+  const previousFocus = useRef<HTMLElement | null>(null);
+  const publicCount = region ? totals[region] || 0 : stats?.total;
+  const countryCount = Object.keys(totals).length;
+  const showCollection =
+    !["Admin", "Privacy", "Read", "Write"].includes(view) && !sent;
+  const sequence = useRef(0);
+  const mineSignature = mine.find((r) => r.kind === "Signature");
+  const Icon = kind
+    ? icons[kind]
+    : passport
+      ? BookUser
+      : earth
+        ? Globe2
+        : ArrowDown;
   function top() {
-    document.querySelector("dialog")?.scrollTo(0, 0);
+    window.scrollTo({ top: 0, behavior: "instant" });
   }
-  async function run(work: () => Promise<void>) {
-    note("");
-    setBusy(true);
-    try {
-      await work();
-    } catch (e) {
-      fail(e as Error);
-    } finally {
-      setBusy(false);
-    }
-  }
-  async function load(before = 0) {
-    const page = before ? "&before=" + before : "";
-    if (admin) {
-      if (!secret) return;
-      const data = await api(
-        "admin&status=" + status + page,
-        undefined,
-        secret,
-      );
-      counts(data.analytics);
-      setRows(before ? [...rows, ...data.rows] : data.rows);
-      next(data.rows.length === 50);
-    } else if (kind || view === "Fan Earth" || view === "Read") {
-      const list = await api(
-        "wall&kind=" +
-          (kind || "") +
-          "&country=" +
-          region +
-          (view === "Read" ? "&id=" + encodeURIComponent(letter) : "") +
-          page,
-      );
-      if (view === "Read") read(list[0]);
-      setRows(before ? [...rows, ...list] : list);
-      next(list.length === 100);
-    }
-  }
-  async function profile() {
-    const d = await api("me");
-    setFan(d.fan);
-    setMine(d.rows);
-  }
-  useEffect(() => {
-    run(async () => {
-      if (kind || passport || writing) await profile();
-      if (view === "Fan Earth") map(await api("earth"));
-      if (kind === "Capsule" || admin)
-        setRelease((await api("release"))?.announcement || "");
-      await load();
-      ready(true);
-    });
-  }, [region, status, secret]);
-  function show(r?: Entry) {
-    note("");
-    read(r);
+  function show(entry: Entry) {
+    returning.current = window.scrollY;
+    previousFocus.current = document.activeElement as HTMLElement | null;
+    read(entry);
     top();
   }
-  function action(action: string, id = "", data = fields({ action })) {
-    return api((admin ? "admin" : "user") + "&id=" + id, data, secret);
-  }
-  function moderate(a: string, r: Entry) {
-    run(async () => {
-      await action(a, r.id);
-      await load();
-      note("Updated.");
+  function back() {
+    read(undefined);
+    create(false);
+    requestAnimationFrame(() => {
+      previousFocus.current?.focus({ preventScroll: true });
+      window.scrollTo({ top: returning.current, behavior: "instant" });
     });
   }
-  function remove(id = "") {
-    if (
-      confirm(
-        id
-          ? "Delete this contribution permanently?"
-          : "Delete your passport and every contribution permanently?",
-      )
-    )
-      run(async () => {
-        await action(id ? "delete" : "erase", id);
-        await profile();
-        read(undefined);
-        note("Deleted.");
-        top();
-      });
+  async function profile() {
+    const data = await api("me");
+    setFan(data.fan);
+    setMine(data.rows);
   }
-  const title = detail
-    ? detail.kind === "Letter"
-      ? "Dear Cristiano,"
-      : detail.kind
-    : writing
-      ? ctas[writing]
-      : view === "Read"
-        ? "Letter"
-        : view;
-  const cards = (items: Entry[]) => (
-    <div className="rows">
-      {items.map((r) => (
-        <button key={r.id} onClick={() => show(r)}>
-          <span>
-            <b>
-              {r.name} · {country(r.country)}
-            </b>
-            <small>
-              {r.kind} #{r.position} {passport ? " / " + r.status : ""}
-            </small>
-            <span className="line-clamp-2">{r.body || r.memory}</span>
-          </span>
-          <span className="ml-auto">↗</span>
-        </button>
-      ))}
-    </div>
+  async function load(before = 0) {
+    const n = ++sequence.current;
+    wait(true);
+    fail("");
+    try {
+      const jobs: Promise<unknown>[] = [];
+      if (!before) {
+        if (passport || kind) jobs.push(profile());
+        if (earth || statsPage)
+          jobs.push(
+            api("earth").then((data) => {
+              if (n === sequence.current)
+                setTotals(
+                  Object.fromEntries(
+                    data.map((r: { country: string; count: number }) => [
+                      r.country,
+                      Number(r.count),
+                    ]),
+                  ),
+                );
+            }),
+          );
+        if (kind === "Capsule")
+          jobs.push(
+            api("release").then((r) => announce(r?.announcement || "")),
+          );
+      }
+      if ((kind && !write) || earth || readOnly)
+        jobs.push(
+          api(
+            "wall&kind=" +
+              (readOnly ? "Letter" : kind || "") +
+              "&country=" +
+              region +
+              (before ? "&before=" + before : "") +
+              (readOnly ? "&id=" + encodeURIComponent(letter) : ""),
+          ).then((data: Entry[]) => {
+            if (n !== sequence.current) return;
+            if (readOnly)
+              read(data[0]?.kind === "Letter" ? data[0] : undefined);
+            next(data.length === 100);
+            setRows((prev) => (before ? [...prev, ...data] : data));
+          }),
+        );
+      await Promise.all(jobs);
+      if (n === sequence.current) ready(true);
+    } catch (e) {
+      if (n === sequence.current) fail((e as Error).message);
+    } finally {
+      if (n === sequence.current) wait(false);
+    }
+  }
+  useEffect(() => {
+    load();
+    return () => {
+      sequence.current++;
+    };
+  }, [view, region, letter, attempt]);
+  useEffect(() => {
+    if (!statsPage) return;
+    const timer = setInterval(() => retry((a) => a + 1), 20000);
+    return () => clearInterval(timer);
+  }, [statsPage]);
+  function select(code: string) {
+    setRegion(code);
+    search("");
+    if (code !== region) {
+      setRows([]);
+      next(false);
+    }
+  }
+  function begin() {
+    returning.current = window.scrollY;
+    previousFocus.current = document.activeElement as HTMLElement | null;
+    create(true);
+    top();
+  }
+  const publicRows = rows.filter((r) =>
+    [r.name, r.body, r.memory, country(r.country)]
+      .join(" ")
+      .toLowerCase()
+      .includes(term.toLowerCase().trim()),
+  );
+  const isWall = earth || view === "Letters" || kind === "Video" || !!release;
+  const primary =
+    view === "Letters" ? (
+      <Link href="/write" className="primary">
+        <Feather size={17} />
+        Write Your Letter
+      </Link>
+    ) : kind === "Signature" && mineSignature ? (
+      <Link href="/fan-passport" className="primary">
+        <Check size={17} />
+        My signature · #{mineSignature.position}
+      </Link>
+    ) : kind && !release ? (
+      <button className="primary" onClick={begin} disabled={!loaded}>
+        <Icon size={18} />
+        {item.action}
+      </button>
+    ) : (
+      <a className="primary" href="#collection">
+        <Icon size={17} />
+        {release ? "Read messages" : item.action}
+      </a>
+    );
+  const retryNote = error && (
+    <p role="alert">
+      {error}{" "}
+      <button className="textLink" onClick={() => retry((a) => a + 1)}>
+        Try again
+      </button>
+    </p>
   );
   return (
-    <motion.div
-      className="panel"
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-    >
-      {(form || detail) && view !== "Read" ? (
-        <button
-          className="eyebrow"
-          onClick={() => {
-            if (detail) show();
-            else {
-              write(undefined);
-              note("");
-            }
-          }}
-        >
-          <ArrowLeft size={16} /> Back
-        </button>
-      ) : (
-        <div className="eyebrow">
-          <i />
-          Dear Cristiano
+    <main className={"experience page-" + item.slug} id="start">
+      <SiteBar active={view} />
+      <div className="pageProgress" aria-hidden />
+      {view === "Admin" ? (
+        <Moderation />
+      ) : view === "Privacy" ? (
+        <Privacy />
+      ) : sent ? (
+        <Sent kind={kind} />
+      ) : detail ? (
+        <Read
+          row={detail}
+          back={readOnly ? undefined : back}
+          remove={
+            passport
+              ? async () => {
+                  if (confirm("Permanently delete this contribution?")) {
+                    await api(
+                      "user&id=" + detail.id,
+                      fields({ action: "delete" }),
+                    );
+                    await profile();
+                    back();
+                  }
+                }
+              : undefined
+          }
+        />
+      ) : readOnly ? (
+        <div className="pending">
+          {retryNote ||
+            (busy
+              ? "Opening this letter…"
+              : "This letter is unavailable or awaiting review.")}
+          <Link href="/letters" className="textLink">
+            Explore letters <ArrowRight size={17} />
+          </Link>
         </div>
-      )}
-      <h3>{title}</h3>
-      {busy && <small role="status">Loading…</small>}
-      {msg && (
-        <p className="notice" role="status">
-          {msg}
-        </p>
-      )}
-      {detail ? (
-        <article>
-          <Media row={detail} />
-          {detail.memory && (
-            <p>
-              <small>Favourite memory</small>
-              {detail.memory}
-            </p>
-          )}
-          <p className="whitespace-pre-wrap">{detail.body}</p>
-          <h4 className="script">{detail.name}</h4>
-          <small>
-            {country(detail.country)} · #{detail.position} ·{" "}
-            {detail.created.slice(0, 10)} · {detail.status}
-          </small>
-          <div className="flex flex-wrap gap-2">
-            {detail.status === "approved" && detail.kind === "Letter" && (
-              <>
-                <button
-                  className="chip"
-                  onClick={() =>
-                    run(async () => {
-                      const url = location.origin + "/letters/" + detail.id;
-                      if (navigator.share)
-                        await navigator.share({ title: "Dear Cristiano", url });
-                      else {
-                        await navigator.clipboard.writeText(url);
-                        note("Letter link copied.");
-                      }
-                    })
-                  }
-                >
-                  <Share2 size={16} /> Share letter
-                </button>
-                <button
-                  className="chip"
-                  onClick={() =>
-                    download("With love from " + country(detail.country), [
-                      detail.body.slice(0, 135) +
-                        (detail.body.length > 135 ? "…" : ""),
-                      detail.name,
-                    ])
-                  }
-                >
-                  <Download size={16} /> Social card
-                </button>
-              </>
-            )}
-            {passport ? (
-              <button className="chip" onClick={() => remove(detail.id)}>
-                Delete
-              </button>
-            ) : (
-              <button
-                className="chip"
-                onClick={() =>
-                  run(async () => {
-                    await action("report", detail.id);
-                    note("Sent for review.");
-                    top();
-                  })
-                }
-              >
-                Report
-              </button>
-            )}
-          </div>
-        </article>
-      ) : writing || join ? (
-        loaded && (
-          <form
-            onSubmit={(e) => {
-              e.preventDefault();
-              const data = new FormData(e.currentTarget);
-              run(async () => {
-                await action("", "", data);
-                if (passport) {
-                  await profile();
-                  note("Your passport is ready.");
-                } else open("Submitted");
-              });
+      ) : composing ? (
+        loaded ? (
+          <Compose
+            view={view}
+            kind={kind}
+            fan={fan}
+            close={write ? undefined : back}
+            done={() => {
+              finish(true);
+              top();
             }}
-          >
-            {!fan ? (
-              <div className="grid sm:grid-cols-2 gap-3">
-                <label>
-                  Display name
-                  <input
-                    name="name"
-                    required
-                    maxLength={45}
-                    placeholder="Your name"
-                  />
-                </label>
-                <label>
-                  Country
-                  <select required name="country" defaultValue="">
-                    <option value="" disabled>
-                      Select country
-                    </option>
-                    {countries.map((c) => (
-                      <option key={c} value={c}>
-                        {country(c)}
-                      </option>
-                    ))}
-                  </select>
-                </label>
-              </div>
-            ) : (
-              <p>
-                From {fan.name}, {country(fan.country)}
-              </p>
-            )}
-            <input
-              type="hidden"
-              name="action"
-              value={join ? "join" : "submit"}
-            />
-            <input type="hidden" name="kind" value={writing || ""} />
-            {writing === "Letter" && (
-              <label>
-                Favourite memory
-                <input
-                  name="memory"
-                  defaultValue={
-                    typeof window === "undefined"
-                      ? ""
-                      : (events.find(
-                          (e) => "#write-" + e[0] === window.location.hash,
-                        )?.[1] ?? "")
-                  }
-                  required
-                  maxLength={300}
-                  placeholder="The moment you’ll never forget"
-                />
-              </label>
-            )}
-            {(writing === "Letter" || writing === "Capsule") && (
-              <label>
-                Dear Cristiano,
-                <textarea
-                  rows={6}
-                  required
-                  name="body"
-                  maxLength={3000}
-                  placeholder="I still remember…"
-                />
-              </label>
-            )}
-            {writing && ["Video", "Photo", "Letter"].includes(writing) && (
-              <label>
-                {writing === "Video"
-                  ? "7-second MP4 · H.264 · up to 4 MB"
-                  : "Photograph " +
-                    (writing === "Letter" ? "(optional)" : "") +
-                    " · JPG, PNG or WebP · up to 4 MB"}
-                <input
-                  name="file"
-                  required={writing !== "Letter"}
-                  type="file"
-                  accept={
-                    writing === "Video"
-                      ? "video/mp4"
-                      : "image/jpeg,image/png,image/webp"
-                  }
-                />
-              </label>
-            )}
-            {writing === "Signature" && (
-              <p>Your display name will appear on the jersey.</p>
-            )}
-            <small>
-              Use a nickname for privacy. Your passport and deletion controls
-              are tied to this browser. Keep its site data. Please omit private
-              details and location metadata.
-            </small>
-            <label className="check">
-              <input type="checkbox" name="consent" required />I consent to
-              storage and public display of my name, country and approved
-              contributions. I have permission to share any media.
-            </label>
-            <button className="primary" disabled={busy}>
-              {join
-                ? "Create passport"
-                : writing === "Signature"
-                  ? "Sign the jersey"
-                  : writing === "Capsule"
-                    ? "Seal message"
-                    : "Submit for review"}
-            </button>
-            {msg && <small>{msg}</small>}
-          </form>
+          />
+        ) : (
+          <div className="pending">{retryNote || "Preparing your page…"}</div>
         )
-      ) : (
-        <>
-          {view === "Submitted" && (
-            <>
-              <p>
-                Thank you for adding your voice. Your contribution is waiting
-                for moderation.
-              </p>
-              <button className="primary" onClick={() => open("Fan Passport")}>
-                View Fan Passport
-              </button>
-            </>
-          )}
-          {view === "Read" && loaded && (
-            <p>This contribution is unavailable or awaiting review.</p>
-          )}
-          {passport && fan && (
-            <>
-              <div className="passportCard">
-                <small>Supporter · {fan.id.toUpperCase()}</small>
-                <h4>{fan.name}</h4>
-                <p>
-                  {country(fan.country)} · Joined {fan.created.slice(0, 10)}
-                </p>
+      ) : null}
+      {showCollection && (
+        <div hidden={!!detail || composing}>
+          <section className="featureCover">
+            <div className="bleed">
+              <Photo art={item.art} />
+            </div>
+            <div className="coverText">
+              <div className="eyebrow">
+                <i />
+                {item.label}
               </div>
-              <button
-                className="chip"
-                onClick={() =>
-                  download("Fan Passport", [
-                    fan.name,
-                    country(fan.country)!,
-                    "Joined " + fan.created.slice(0, 10),
-                    "ID " + fan.id,
-                  ])
-                }
-              >
-                Download fan card
-              </button>
-              <h4>My contributions</h4>
-              {mine.length ? (
-                cards(mine)
-              ) : (
-                <button onClick={() => open("Write")}>
-                  Write your first letter ↗
-                </button>
-              )}
-              <button className="chip" onClick={() => remove()}>
-                Delete passport & contributions
-              </button>
-            </>
-          )}
-          {view === "My Ronaldo Era" && (
-            <>
-              <Timeline />
-              <Link className="chip" href="/legacy">
-                Explore the Legacy ↗
-              </Link>
-            </>
-          )}
-          {view === "Statistics" && stats && (
-            <>
+              <h1>
+                {item.name}
+                <span>.</span>
+              </h1>
               <p>
-                Public contributions · updated every 20 seconds. Photos attached
-                to letters count in both categories.
+                {release
+                  ? "The time capsule has opened. Read what supporters saved for this day."
+                  : item.lead}
               </p>
-              <div className="grid grid-cols-2 gap-3">
-                {Object.entries(stats).map(([k, v]) => (
-                  <div className="stat" key={k}>
-                    <h4>{v.toLocaleString()}</h4>
-                    {k}
-                  </div>
-                ))}
+              <div className="coverActions">
+                {primary}
+                {kind && !release && (
+                  <a href="#collection">
+                    {
+                      {
+                        Letter: "Read letters",
+                        Photo: "View mosaic",
+                        Video: "Watch messages",
+                        Signature: "View jersey",
+                        Capsule: "How it works",
+                      }[kind]
+                    }{" "}
+                    <ArrowDown size={16} />
+                  </a>
+                )}
+                {earth && (
+                  <Link href="/statistics">
+                    Live statistics <ArrowUpRight size={17} />
+                  </Link>
+                )}
+                {era && (
+                  <Link href="/legacy">
+                    The Legacy <ArrowUpRight size={17} />
+                  </Link>
+                )}
               </div>
-            </>
-          )}
-          {view === "Privacy" && (
-            <>
-              <p>
-                Independent fan project. No endorsement by Cristiano Ronaldo,
-                his clubs or national team. The cover is an AI-generated
-                illustration. Globe data from Natural Earth via World Atlas and
-                Gavin Rehkemper’s country centroids.
-              </p>
-              <p>
-                Only your chosen country is mapped. Birth dates stay on your
-                device. We store your browser identity, display name, country,
-                submissions and moderation status. Short-lived request limits
-                use hashed identifiers. Moderators review contributions before
-                publication. Videos may contain metadata.
-              </p>
-              <p>
-                Delete content or erase your data in Fan Passport on the
-                original browser. Downloaded copies cannot be recalled.
-              </p>
-              <button className="chip" onClick={() => open("Fan Passport")}>
-                Manage my data
-              </button>
-            </>
-          )}
-          {kind && (
-            <>
+            </div>
+          </section>
+          <section id="collection" className="collection">
+            <div className="contentIntro">
+              <div>
+                <small className="eyebrow">
+                  <i />
+                  {release ? "Capsule open" : item.name}
+                </small>
+                <h2>
+                  {release ? "Letters for the last day" : item.heading}
+                  <span>.</span>
+                </h2>
+              </div>
               {release ? (
-                <a href={release}>Official announcement ↗</a>
+                <a className="textLink" href={release}>
+                  Official announcement ↗
+                </a>
               ) : (
-                <>
-                  <p>{hints[kind]}</p>
-                  <button
-                    className="primary"
-                    onClick={() => {
-                      write(kind);
-                      top();
-                    }}
-                  >
-                    <Feather size={17} />
-                    {ctas[kind]}
-                  </button>
-                </>
+                <p>{item.note}</p>
               )}
-              {kind === "Photo" || kind === "Signature" ? (
-                <Gallery
-                  rows={rows}
-                  jersey={kind === "Signature"}
-                  read={show}
-                />
-              ) : rows.length ? (
-                cards(rows)
-              ) : (
-                loaded &&
-                kind !== "Capsule" && (
-                  <small>No approved contributions yet.</small>
-                )
-              )}
-            </>
-          )}
-          {view === "Fan Earth" && (
-            <>
-              <p>
-                {earth.length} participating countries. Drag the globe and
-                select a red marker, or choose a country below.
-              </p>
-              {loaded && (
-                <Globe marks={earth.map((e) => e.country)} choose={select} />
-              )}
-              <select
-                aria-label="Choose country"
-                value={region}
-                onChange={(e) => select(e.target.value)}
-              >
-                <option value="">All countries</option>
-                {countries.map((c) => (
-                  <option value={c} key={c}>
-                    {country(c)} ·{" "}
-                    {earth.find((e) => e.country === c)?.count || 0}
-                  </option>
-                ))}
-              </select>
-              {rows.length ? cards(rows) : <p>No public memories here yet.</p>}
-              <button className="chip" onClick={() => open("Write")}>
-                Write your letter
-              </button>
-            </>
-          )}
-          {admin &&
-            (!secret ? (
-              <form
-                onSubmit={(e) => {
-                  e.preventDefault();
-                  auth(String(new FormData(e.currentTarget).get("key")));
-                }}
-              >
-                <input
-                  type="password"
-                  name="key"
-                  placeholder="Administrator key"
-                  required
-                />
-                <button className="primary">Sign in</button>
-              </form>
-            ) : (
+            </div>
+            {retryNote}
+            {busy && !loaded && <small role="status">Loading…</small>}
+            {loaded && (
               <>
-                <button
-                  onClick={() => {
-                    auth("");
-                    setRows([]);
-                    note("");
-                  }}
-                >
-                  Sign out
-                </button>
-                <p>
-                  {analytics.map((s) => s.status + " " + s.total).join(" · ")}
-                </p>
-                <select value={status} onChange={(e) => filter(e.target.value)}>
-                  {["pending", "approved", "reported", "rejected"].map((s) => (
-                    <option key={s}>{s}</option>
-                  ))}
-                </select>
-                {rows.map((r) => (
-                  <article key={r.id}>
-                    <b>
-                      {r.name} · {country(r.country)} · {r.kind} #{r.position}
-                    </b>
-                    <small>
-                      {r.reports} reports · {r.status}
+                {passport && (
+                  <Passport
+                    fan={fan}
+                    rows={mine}
+                    reload={profile}
+                    show={show}
+                  />
+                )}
+                {era && <Timeline />}
+                {kind === "Capsule" && !release && <Capsule />}
+                {(kind === "Photo" || kind === "Signature") && (
+                  <Gallery
+                    rows={rows}
+                    read={show}
+                    jersey={kind === "Signature"}
+                  />
+                )}
+                {statsPage && (
+                  <>
+                    <Totals stats={stats} />
+                    <small className="liveNote">
+                      <span />
+                      Updated every 20 seconds
                     </small>
-                    <Media row={r} secret={secret} />
-                    <p>{r.memory}</p>
-                    <p>{r.body}</p>
-                    <div className="flex flex-wrap gap-2">
-                      {[
-                        "approved",
-                        "rejected",
-                        (r as any).banned ? "restore" : "ban",
-                      ].map((a, i) => (
-                        <button
-                          className="chip"
-                          key={a}
-                          onClick={() => moderate(a, r)}
-                        >
-                          {["Approve", "Reject", a + " fan"][i]}
-                        </button>
-                      ))}
+                    <div className="countryList">
+                      <h3>Participating countries</h3>
+                      {Object.keys(totals).length ? (
+                        Object.entries(totals).map(([code, total]) => (
+                          <div key={code}>
+                            <span>{country(code)}</span>
+                            <meter
+                              min={0}
+                              max={stats?.total || Math.max(total, 1)}
+                              value={total}
+                            />
+                            <b>{total}</b>
+                          </div>
+                        ))
+                      ) : (
+                        <p>
+                          Countries appear here as contributions are approved.
+                        </p>
+                      )}
                     </div>
-                  </article>
-                ))}
-                {!release && loaded && (
-                  <details>
-                    <summary>Release retirement capsule</summary>
-                    <form
-                      onSubmit={(e) => {
-                        e.preventDefault();
-                        const d = new FormData(e.currentTarget);
-                        if (
-                          confirm(
-                            "Publish all approved capsule messages permanently?",
-                          )
-                        )
-                          run(async () => {
-                            await action("", "", d);
-                            setRelease("released");
-                            note("Released.");
-                          });
-                      }}
-                    >
-                      <input type="hidden" name="action" value="release" />
-                      <label>
-                        Verified retirement announcement on fpf.pt or
-                        cristianoronaldo.com
-                        <input type="url" name="source" required />
-                      </label>
-                      <input
-                        placeholder="Type RELEASE"
-                        required
-                        name="confirm"
+                    <Link className="textLink" href="/fan-earth">
+                      Explore Fan Earth <ArrowRight size={16} />
+                    </Link>
+                  </>
+                )}
+                {earth && (
+                  <div className="mapStage">
+                    <Globe
+                      marks={Object.keys(totals)}
+                      choose={select}
+                      region={region}
+                    />
+                    <div className="mapCopy">
+                      <div className="eyebrow">Viewing</div>
+                      <h3>{country(region) || "The world"}</h3>
+                      <p>
+                        {publicCount?.toLocaleString() ?? "—"} public{" "}
+                        {publicCount === 1 ? "contribution" : "contributions"}
+                        {!region &&
+                          " across " +
+                            countryCount +
+                            (countryCount === 1 ? " country" : " countries")}
+                      </p>
+                      <CountrySelect
+                        region={region}
+                        select={select}
+                        totals={totals}
                       />
-                      <button>Release permanently</button>
-                    </form>
-                  </details>
+                      <small>Locations use the country each fan selects.</small>
+                      <Link className="textLink" href="/write">
+                        Add your story <ArrowUpRight size={16} />
+                      </Link>
+                    </div>
+                  </div>
+                )}
+                {isWall && (
+                  <>
+                    <div className="wallTools">
+                      <label>
+                        <Search size={17} />
+                        <input
+                          value={term}
+                          aria-label="Search contributions"
+                          placeholder="Search these memories"
+                          type="search"
+                          onChange={(e) => search(e.target.value)}
+                        />
+                      </label>
+                      {!earth && (
+                        <CountrySelect region={region} select={select} />
+                      )}
+                    </div>
+                    {publicRows.length ? (
+                      <Cards items={publicRows} show={show} />
+                    ) : (
+                      !busy &&
+                      !error && (
+                        <div className="emptyState">
+                          <h4>
+                            {term || region
+                              ? "No matching memories"
+                              : kind === "Video"
+                                ? "The first voice could be yours."
+                                : "The first page is waiting."}
+                          </h4>
+                          <p>
+                            {term || region
+                              ? "Try a different name or country."
+                              : "New contributions appear here after moderation."}
+                          </p>
+                          {term || region ? (
+                            <button
+                              className="textLink"
+                              onClick={() => {
+                                select("");
+                                search("");
+                              }}
+                            >
+                              Clear filters
+                            </button>
+                          ) : (
+                            !release && primary
+                          )}
+                        </div>
+                      )
+                    )}
+                  </>
+                )}
+                {more && (
+                  <button
+                    className="secondary moreRows"
+                    disabled={busy}
+                    onClick={() => load(rows.at(-1)?.position)}
+                  >
+                    Load more <ChevronDown size={16} />
+                  </button>
                 )}
               </>
-            ))}
-          {more && (
-            <button
-              className="chip"
-              disabled={busy}
-              onClick={() => run(() => load(rows.at(-1)!.position))}
-            >
-              Load more
-            </button>
-          )}
-        </>
+            )}
+            {view === "Letters" && <Memories />}
+            {kind === "Video" && <SevenTips />}
+          </section>
+          <NextPage item={item} />
+        </div>
       )}
-    </motion.div>
+      <End />
+    </main>
   );
 }

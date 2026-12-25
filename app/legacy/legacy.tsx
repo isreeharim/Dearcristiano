@@ -16,14 +16,14 @@ import {
   Plus,
   Search,
   Trophy,
-  X,
 } from "lucide-react";
 import { chapters, honours } from "./chapters";
 import { events } from "./events";
 import sources from "./sources.json";
 import { age } from "../data";
 import { downloadEra } from "../cards";
-import { SoundButton } from "../sound";
+import { SiteBar, NextPage, End } from "../site";
+import { journey } from "../destinations";
 const two = (n: number) => String(n).padStart(2, "0");
 const format = new Intl.DateTimeFormat("en-GB", {
   day: "numeric",
@@ -49,7 +49,7 @@ function Art({ i }: { i: number }) {
 }
 function write(date: string) {
   return (
-    <Link href={"/#write-" + date} className="ink">
+    <Link href={"/write#write-" + date} className="ink">
       <Feather size={16} /> Write about this moment
     </Link>
   );
@@ -112,23 +112,7 @@ export default function Legacy() {
   return (
     <main className="legacy" id="top">
       <div aria-hidden className="readingProgress" />
-      <div className="legacyBar">
-        <Link className="brand" href="/">
-          <img src="/icon.svg" width="34" height="40" alt="" />
-          Dear Cristiano
-        </Link>
-        <div className="jump">
-          <a href="#chapters">Chapters</a>
-          <a href="#timeline">Timeline</a>
-          <a href="#honours">Honours</a>
-        </div>
-        <div className="flex items-center gap-5">
-          <SoundButton />
-          <Link href="/" aria-label="Back to home" className="circle">
-            <X size={19} />
-          </Link>
-        </div>
-      </div>
+      <SiteBar active="The Legacy" />
       <section className="prologue">
         <div className="cup">
           <Image
@@ -470,7 +454,7 @@ export default function Legacy() {
       <div className="endnote">
         <div className="eyebrow justify-center">With love, the world</div>
         <h2>Which moment was yours?</h2>
-        <Link className="primary" href="/#write">
+        <Link className="primary" href="/write#write">
           <Feather size={18} />
           Write Your Letter
         </Link>
@@ -496,13 +480,14 @@ export default function Legacy() {
           </div>
         </details>
         <div className="signoff">
-          Independent fan-made tribute. No official affiliation with Cristiano
-          Ronaldo.
+          Cristiano Ronaldo · Career archive
           <a href="#top">
             Back to top <ArrowUp size={16} />
           </a>
         </div>
       </div>
+      <NextPage item={journey[2]} />
+      <End />
     </main>
   );
 }

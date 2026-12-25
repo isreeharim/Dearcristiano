@@ -72,8 +72,7 @@ header {
 }
 .brand,
 h1,
-h3,
-#world .grid :is(button, a) {
+h3 {
   font-family: Anton, sans-serif;
   text-transform: uppercase;
   font-weight: 400;
@@ -270,30 +269,12 @@ h2 {
   margin: 40px auto 80px;
   max-width: 1000px;
 }
-#world .grid :is(button, a) {
-  background: linear-gradient(125deg, #191919, #101010);
-  border: 1px solid #ffffff15;
-  padding: 32px 24px;
-  gap: 18px;
-  font-size: 23px;
-  border-radius: 10px;
-}
-#world .grid :is(button, a):hover {
-  border-color: var(--gold);
-}
-#world .grid svg:first-child {
-  color: var(--red);
-}
 footer {
   font-size: 13px;
   color: #bbb;
   text-align: center;
   padding: 40px 6vw;
   border-top: 1px solid #333;
-}
-footer button {
-  margin-left: 12px;
-  text-decoration: underline;
 }
 dialog {
   margin: auto;
@@ -308,21 +289,6 @@ dialog {
 dialog::backdrop {
   background: #000c;
   backdrop-filter: blur(9px);
-}
-.sheet {
-  padding: clamp(22px, 4vw, 44px);
-  position: relative;
-  min-height: 200px;
-}
-.close {
-  position: sticky;
-  top: 12px;
-  float: right;
-  margin: -8px -8px 0 0;
-  border-radius: 100%;
-  padding: 10px;
-  background: #252525;
-  z-index: 4;
 }
 @media (max-width: 1020px) {
   nav {
@@ -431,23 +397,12 @@ dialog::backdrop {
     animation: none !important;
   }
 }
-.panel,
 form,
 article {
   display: grid;
   gap: 18px;
   min-width: 0;
   overflow-wrap: anywhere;
-}
-.panel {
-  display: flex;
-  flex-direction: column;
-  align-items: stretch;
-}
-.panel .eyebrow {
-  min-height: 22px;
-  margin-right: 30px;
-  font-size: 10px;
 }
 h3 {
   font-size: clamp(34px, 5vw, 62px);
@@ -458,10 +413,6 @@ h4 {
   font-size: 24px;
   line-height: 1.2;
   font-weight: 700;
-}
-.panel p {
-  line-height: 1.65;
-  color: #ddd;
 }
 label {
   display: grid;
@@ -502,34 +453,15 @@ small {
   display: block;
   line-height: 1.55;
 }
-small a,
-.panel b,
-.notice,
-.script {
+small a {
   color: var(--gold) !important;
 }
-.panel button {
-  align-self: flex-start;
-}
-.panel button:disabled {
-  opacity: 0.55;
-  cursor: wait;
-}
-.chip,
-.stat {
+.chip {
   border: 1px solid #414141;
   border-radius: 20px;
   padding: 9px 15px;
   font-size: 14px;
   justify-content: center;
-}
-.stat {
-  padding: 20px;
-  text-transform: capitalize;
-}
-.stat h4 {
-  font: 36px Anton;
-  color: var(--gold);
 }
 .rows {
   display: grid;
@@ -547,27 +479,10 @@ small a,
   margin: 4px 0;
   white-space: nowrap;
 }
-.chosen,
-.chosen small {
-  color: var(--gold);
-}
-.moment,
-.passportCard,
 article {
   background: linear-gradient(120deg, #351015, #1c1b19);
   border-radius: 14px;
   padding: 22px;
-}
-.moment strong {
-  font: 64px Anton;
-  color: var(--gold);
-}
-.moment h4,
-.passportCard h4 {
-  margin: 8px 0;
-}
-.script {
-  font: 38px "Oooh Baby";
 }
 article video,
 article img {
@@ -659,9 +574,6 @@ article img {
   color: #211;
 }
 @media (max-width: 740px) {
-  .panel .eyebrow {
-    font-size: 9px;
-  }
   .art:after {
     background:
       linear-gradient(90deg, #0008, transparent 90%),
