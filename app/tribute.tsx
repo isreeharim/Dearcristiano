@@ -11,7 +11,6 @@ import {
   ArrowUpRight,
   Play,
   Heart,
-  AudioLines,
   Mail,
   Earth,
   Shirt,
@@ -23,6 +22,8 @@ import {
 } from "lucide-react";
 import { features, Stats } from "./data";
 import dynamic from "next/dynamic";
+import { SoundButton } from "./sound";
+import Link from "next/link";
 import Image from "next/image";
 const Panel = dynamic(() => import("./panel"), {
   loading: () => <p>Loading…</p>,
@@ -108,24 +109,21 @@ export default function Tribute({ letter = "" }: { letter?: string }) {
     t = languages[lang];
   const [view, set] = useState(letter ? "Read" : ""),
     [menu, toggle] = useState(""),
-    [sound, play] = useState(false),
     [stats, update] = useState<Stats>();
-  const audio = useRef<HTMLAudioElement>(null),
-    dialog = useRef<HTMLDialogElement>(null);
+  const dialog = useRef<HTMLDialogElement>(null);
   function open(v: string) {
     toggle("");
     set(v);
-    if (!v && letter) history.replaceState({}, "", "/");
+    if (!v && (letter || /^#(era|write)/.test(location.hash)))
+      history.replaceState({}, "", "/");
   }
   useEffect(() => {
     const d = dialog.current!;
     if (view) {
       if (!d.open) d.showModal();
       d.scrollTop = 0;
-      document.body.style.overflow = "hidden";
     } else {
       d.close();
-      document.body.style.overflow = "";
     }
   }, [view]);
   useEffect(() => {
@@ -142,7 +140,12 @@ export default function Tribute({ letter = "" }: { letter?: string }) {
     return () => clearInterval(timer);
   }, [view]);
   useEffect(() => {
-    if (location.hash === "#admin") set("Admin");
+    const hash = location.hash;
+    if (hash === "#admin") set("Admin");
+    if (hash.startsWith("#write")) set("Write");
+    if (hash === "#era") set("My Ronaldo Era");
+  }, []);
+  useEffect(() => {
     const key = (e: KeyboardEvent) => {
       if (e.key === "Escape") toggle("");
     };
@@ -157,11 +160,16 @@ export default function Tribute({ letter = "" }: { letter?: string }) {
       );
     return () => window.removeEventListener("keydown", key);
   }, []);
-  const nav = (i: number) => (
-    <button key={i} onClick={() => open(features[i])}>
-      {i < 3 ? t[i + 1] : features[i]}
-    </button>
-  );
+  const nav = (i: number) =>
+    i === 2 ? (
+      <Link href="/legacy" key={i}>
+        {t[3]}
+      </Link>
+    ) : (
+      <button key={i} onClick={() => open(features[i])}>
+        {i < 3 ? t[i + 1] : features[i]}
+      </button>
+    );
   return (
     <main onClick={() => toggle("")}>
       <section className="hero">
@@ -267,10 +275,10 @@ export default function Tribute({ letter = "" }: { letter?: string }) {
               <Feather size={19} />
               {t[11]}
             </button>
-            <button className="secondary" onClick={() => open("The Legacy")}>
+            <Link href="/legacy" className="secondary">
               <Play size={15} fill="currentColor" />
               {t[12]}
-            </button>
+            </Link>
           </div>
         </div>
         <div className="base">
@@ -290,25 +298,7 @@ export default function Tribute({ letter = "" }: { letter?: string }) {
             <ArrowDown size={17} />
             {t[13]}
           </a>
-          <audio
-            preload="none"
-            loop
-            ref={audio}
-            src="/believe.mp3"
-            aria-label="Cristiano Ronaldo on belief and hard work"
-            onPlay={() => play(true)}
-            onPause={() => play(false)}
-          />
-          <button
-            className="sound"
-            aria-pressed={sound}
-            onClick={() =>
-              sound ? audio.current?.pause() : audio.current?.play()
-            }
-          >
-            <AudioLines size={21} color={sound ? "#e21b2c" : "currentColor"} />
-            {t[14]} {sound ? "On" : "Off"}
-          </button>
+          <SoundButton label={t[14]} />
         </div>
       </section>
       <section id="world">
@@ -319,6 +309,14 @@ export default function Tribute({ letter = "" }: { letter?: string }) {
         <div className="grid md:grid-cols-3 gap-3">
           {features.map((f, i) => {
             const Icon = icons[i];
+            if (i === 2)
+              return (
+                <Link href="/legacy" key={f}>
+                  <Icon />
+                  {f}
+                  <ArrowUpRight className="ml-auto" />
+                </Link>
+              );
             return (
               <button key={f} onClick={() => open(f)}>
                 <Icon />

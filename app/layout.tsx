@@ -1,3 +1,4 @@
+import { SoundProvider } from "./sound";
 import "@fontsource/anton/latin.css";
 import "@fontsource-variable/manrope/index.css";
 import "@fontsource/oooh-baby/latin.css";
@@ -10,7 +11,9 @@ export const metadata = {
 export default function Layout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en">
-      <body>{children}</body>
+      <body>
+        <SoundProvider>{children}</SoundProvider>
+      </body>
     </html>
   );
 }

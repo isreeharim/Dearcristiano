@@ -1,5 +1,7 @@
 import { useState } from "react";
-import { age, events } from "./data";
+import { age } from "./data";
+import { events } from "./legacy/events";
+import sources from "./legacy/sources.json";
 import { Download } from "lucide-react";
 export function download(title: string, lines: string[], story = false) {
   const c = document.createElement("canvas");
@@ -21,21 +23,21 @@ export function download(title: string, lines: string[], story = false) {
   ctx.font = "54px Anton";
   ctx.fillStyle = "#c9a96e";
   ctx.fillText(title.toUpperCase(), 90, 355, 890);
-  ctx.font = '44px "Manrope Variable"';
+  ctx.font = story ? '37px "Manrope Variable"' : '44px "Manrope Variable"';
   ctx.fillStyle = "#fff";
-  let y = 490;
+  let y = 470;
   for (const line of lines) {
     let part = "";
     for (const word of line.split(/\s+/)) {
       if (ctx.measureText(part + " " + word).width > 880 && part) {
         ctx.fillText(part, 90, y, 890);
         part = "";
-        y += 61;
+        y += story ? 46 : 61;
       }
       part += (part ? " " : "") + word;
     }
     ctx.fillText(part, 90, y, 890);
-    y += story ? 138 : 100;
+    y += 100;
   }
   ctx.font = '64px "Oooh Baby"';
   ctx.fillText("With love, The World.", 90, c.height - 160);
@@ -50,28 +52,36 @@ export function download(title: string, lines: string[], story = false) {
   link.href = c.toDataURL();
   link.click();
 }
-export function Timeline({ era }: { era: boolean }) {
+export function downloadEra(birth: string) {
+  const list = events.filter(([day]) => day >= birth);
+  const count = Math.min(8, list.length);
+  const lines = Array.from({ length: count }, (_, i) => {
+    const [d, t] =
+      list[Math.round((i * (list.length - 1)) / Math.max(1, count - 1))];
+    return d.slice(0, 4) + "   /   Age " + age(birth, d) + "   ·   " + t;
+  });
+  if (lines.length) download("My Ronaldo Era", lines, true);
+}
+export function Timeline() {
   const [birth, date] = useState(""),
     [index, choose] = useState(0);
-  const list = events.filter(([day]) => !era || (birth && day >= birth));
+  const list = events.filter(([day]) => birth && day >= birth);
   return (
     <>
-      {era && (
-        <label>
-          Your date of birth · stays on this device
-          <input
-            type="date"
-            value={birth}
-            min="1900-01-01"
-            max={new Date().toISOString().slice(0, 10)}
-            onChange={(e) => {
-              date(e.target.value);
-              choose(0);
-            }}
-          />
-        </label>
-      )}
-      {era && birth && !list.length && (
+      <label>
+        Your date of birth · stays on this device
+        <input
+          type="date"
+          value={birth}
+          min="1900-01-01"
+          max={new Date().toISOString().slice(0, 10)}
+          onChange={(e) => {
+            date(e.target.value);
+            choose(0);
+          }}
+        />
+      </label>
+      {birth && !list.length && (
         <p>
           Your story begins after our latest milestone. The next chapter is
           yours.
@@ -79,34 +89,9 @@ export function Timeline({ era }: { era: boolean }) {
       )}
       {list.length > 0 && (
         <>
-          {era && (
-            <button
-              className="primary"
-              onClick={() =>
-                download(
-                  "My Ronaldo Era",
-                  list
-                    .filter(
-                      (_, i) =>
-                        i % Math.ceil(list.length / 8) === 0 ||
-                        i === list.length - 1,
-                    )
-                    .slice(-8)
-                    .map(
-                      ([d, t]) =>
-                        d.slice(0, 4) +
-                        "   /   Age " +
-                        age(birth, d) +
-                        "   ·   " +
-                        t,
-                    ),
-                  true,
-                )
-              }
-            >
-              <Download size={17} /> Download Instagram Story
-            </button>
-          )}
+          <button className="primary" onClick={() => downloadEra(birth)}>
+            <Download size={17} /> Download Instagram Story
+          </button>
           <div className="moment">
             <strong>{list[index][0].slice(0, 4)}</strong>
             <h4>{list[index][1]}</h4>
@@ -127,7 +112,7 @@ export function Timeline({ era }: { era: boolean }) {
               >
                 <small>{d}</small>
                 {title}
-                {era && <b className="ml-auto">Age {age(birth, d)}</b>}
+                <b className="ml-auto">Age {age(birth, d)}</b>
               </button>
             ))}
           </div>
@@ -147,10 +132,7 @@ export function Timeline({ era }: { era: boolean }) {
               Manchester United
             </a>{" "}
             ·{" "}
-            <a
-              href="https://www.uefa.com/uefachampionsleague/history/players/63706--cristiano-ronaldo/"
-              target="_blank"
-            >
+            <a href={sources[6][1]} target="_blank">
               UEFA
             </a>
           </small>

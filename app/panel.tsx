@@ -1,4 +1,6 @@
 import { useEffect, useState } from "react";
+import Link from "next/link";
+import { events } from "./legacy/events";
 import { motion } from "framer-motion";
 import { ArrowLeft, Download, Feather, Share2 } from "lucide-react";
 import dynamic from "next/dynamic";
@@ -367,6 +369,13 @@ export default function Panel({
                 Favourite memory
                 <input
                   name="memory"
+                  defaultValue={
+                    typeof window === "undefined"
+                      ? ""
+                      : (events.find(
+                          (e) => "#write-" + e[0] === window.location.hash,
+                        )?.[1] ?? "")
+                  }
                   required
                   maxLength={300}
                   placeholder="The moment you’ll never forget"
@@ -480,20 +489,12 @@ export default function Panel({
               </button>
             </>
           )}
-          {(view === "The Legacy" || view === "My Ronaldo Era") && (
+          {view === "My Ronaldo Era" && (
             <>
-              <Timeline era={view !== "The Legacy"} />
-              <button
-                className="chip"
-                onClick={() =>
-                  open(view === "The Legacy" ? "My Ronaldo Era" : "The Legacy")
-                }
-              >
-                {view === "The Legacy"
-                  ? "Discover My Ronaldo Era"
-                  : "Explore the Legacy"}{" "}
-                ↗
-              </button>
+              <Timeline />
+              <Link className="chip" href="/legacy">
+                Explore the Legacy ↗
+              </Link>
             </>
           )}
           {view === "Statistics" && stats && (

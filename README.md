@@ -30,3 +30,9 @@ For the alternative direct Supabase adapter, provision a separate environment, a
 - Verify backups, restore procedures, security headers, rate limits, privacy documentation and paid-service limits. Configure a production domain only after launch review.
 
 World geography uses Natural Earth via world-atlas, ISO country codes and gavinr/world-countries-centroids. Fonts are self-hosted through Fontsource. Career links are in app/cards.tsx.
+
+## The Legacy
+
+The /legacy route has seven illustrated chapters. The chapter highlights reference dates in app/legacy/events.ts. The same events supply the full timeline, the letter form and My Ronaldo Era. Keep the dates unique, in ascending ISO order, with the zero-based chapter index as the fourth field. The art files early.webp and late.webp each contain four scenes in reading order. The opening cup.webp and chapter scenes are generated illustrations.
+
+Run `node tests/legacy.cjs` with the local app running. Set CHROMIUM_PATH for Chromium installations outside /usr/bin/chromium. BASE defaults to http://localhost:3000. The test checks audio continuity, chapter selection, filters, age calculations, the prefilled letter and a story download on phone and desktop widths. It submits no fan data.
