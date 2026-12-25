@@ -265,7 +265,9 @@ async function handle(req: NextRequest) {
     return error("The capsule has been opened.");
   const uuid = randomUUID();
   let media = "";
+  // Joining creates no tribute row, so an upload here would be orphaned.
   if (
+    action !== "join" &&
     file instanceof File &&
     file.size &&
     ["Photo", "Letter", "Video"].includes(kind)
@@ -277,7 +279,7 @@ async function handle(req: NextRequest) {
         "Check the file format, size and duration. Please try another file.",
       );
     }
-  } else if (kind === "Video" || kind === "Photo")
+  } else if (action !== "join" && (kind === "Video" || kind === "Photo"))
     return error("Please choose a file.");
   try {
     if (!fan)

@@ -54,15 +54,29 @@ async function api(mode, params, admin = false, code = 200) {
     body: "Thank you",
     memory: "EURO 2016",
   };
-  await api("user", {
-    ...data,
-    file: new Blob([fs.readFileSync("public/hero.webp")], {
-      type: "image/webp",
-    }),
+  const file = new Blob([fs.readFileSync("public/hero.webp")], {
+    type: "image/webp",
   });
+  const media = () =>
+    fs
+      .readdirSync(".data")
+      .filter((f) => /\.(webp|mp4)$/.test(f))
+      .sort();
+  const beforeJoin = media();
+  await api("user", { ...data, action: "join", kind: "Photo", file });
   try {
+    assert((await api("me")).fan);
+    assert.deepEqual(media(), beforeJoin);
+    await api("user", { ...data, action: "join", kind: "Video" });
+    assert.deepEqual((await api("me")).rows, []);
+    for (const kind of ["Photo", "Video"]) {
+      const result = await api("user", { ...data, kind }, false, 400);
+      assert.equal(result.error, "Please choose a file.");
+    }
+    await api("user", { ...data, file });
     let { fan, rows } = await api("me");
     assert(fan);
+    assert.equal(rows[0].media, "webp");
     let id = rows[0].id;
     assert.equal((await api("wall&id=" + id)).length, 0);
     assert((await api("admin", null, true)).rows.some((e) => e.id === id));
