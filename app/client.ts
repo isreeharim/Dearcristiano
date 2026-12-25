@@ -4,7 +4,7 @@ const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
 async function headers(admin: string, auth: boolean) {
   const h = new Headers({ "x-tribute": "1" });
   if (admin) h.set("x-admin", admin);
-  else if (auth && url) {
+  else if (auth && url && process.env.NEXT_PUBLIC_DIRECT_AUTH === "1") {
     client ??= (await import("@supabase/supabase-js")).createClient(
       url,
       process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!,

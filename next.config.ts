@@ -1,5 +1,9 @@
 export default {
   devIndicators: false,
+  // Match the server adapter without sending database credentials to the browser.
+  env: {
+    NEXT_PUBLIC_DIRECT_AUTH: process.env.DATABASE_URL ? "1" : "0",
+  },
   serverExternalPackages: ["postgres"],
   async headers() {
     return [

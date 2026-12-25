@@ -1,6 +1,6 @@
 # Dear Cristiano
 
-Independent fan tribute built with Next.js App Router and Node 24. The workspace is the source of truth. The Vercel preview is a file upload, with no automatic Git deployments. No domain or production credentials are configured.
+Independent fan tribute built with Next.js App Router and Node 24. The workspace is the source of truth. The Vercel preview is a file upload, with no automatic Git deployments. Supabase variables are configured for Preview and Production. The domain and production deployment are still pending.
 
 ## Run locally
 
@@ -14,7 +14,7 @@ Open /#admin directly in a new tab. The moderator key is ADMIN_SECRET from the w
 
 ## Data and privacy
 
-The staging deployment uses Supabase project oaoarlbnhnealbqlpaqk in Mumbai. Migration 001_tribute.sql is already applied. RLS is enabled with no browser grants. The tribute Edge Function authenticates the server using a random key digest and accepts only parameterized statements from allowed.json. Keep that file synchronized with route.ts. The function uses Supabase's internal Postgres connection and private bucket credentials. JWT validation at the function gateway is off because the function validates its own secret. Preview variables are TRIBUTE_EDGE (function URL), TRIBUTE_KEY (secret matching the digest) and ADMIN_SECRET. To rotate the function secret, generate 32 random bytes as hex, update the SHA-256 digest of the hex string in index.ts, deploy the function, update the Vercel variable and redeploy. The original key is private under scratch/key.
+The staging deployment uses Supabase project oaoarlbnhnealbqlpaqk in Mumbai. Migration 001_tribute.sql is already applied. RLS is enabled with no browser grants. The tribute Edge Function authenticates the server using a random key digest and accepts only parameterized statements from allowed.json. Keep that file synchronized with route.ts. The function uses Supabase's internal Postgres connection and private bucket credentials. JWT validation at the function gateway is off because the function validates its own secret. Preview and Production use TRIBUTE_EDGE (function URL), TRIBUTE_KEY (secret matching the digest), NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY. Both target the same project. ADMIN_SECRET is scoped to Preview. The build derives NEXT_PUBLIC_DIRECT_AUTH from the presence of DATABASE_URL so configuring the public values alone preserves cookie-based passports. Rebuild after configuration changes. To rotate the function secret, generate 32 random bytes as hex, update the SHA-256 digest of the hex string in index.ts, deploy the function, update the Vercel variable and redeploy. The original key is private under scratch/key.
 
 Local and staging accounts use a random HttpOnly, SameSite cookie. Losing browser storage loses self-service access. Public rows exclude owner IDs. Signed media links expire after two minutes. Public counts refresh every 20 seconds and exclude suspended, sealed, unapproved and deleted submissions. Photos attached to letters count toward photos and letters but only once in total. The globe uses self-reported country centroids. The birth date stays in the browser.
 
