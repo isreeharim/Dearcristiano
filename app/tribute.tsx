@@ -294,8 +294,8 @@ export default function Tribute({ letter = "" }: { letter?: string }) {
             preload="none"
             loop
             ref={audio}
-            src="/stadium.mp3"
-            aria-label="Stadium crowd ambience"
+            src="/ronaldo.mp3"
+            aria-label="Cristiano Ronaldo stadium announcement"
             onPlay={() => play(true)}
             onPause={() => play(false)}
           />

@@ -22,7 +22,7 @@ For the alternative direct Supabase adapter, provision a separate environment, a
 
 ## Before public launch
 
-- Obtain licensed hero photography and clearance for branding and likeness. The cover is generated art, the audio is generated crowd ambience. Check historical copy against match reports before final publication. Real Madrid credits Ronaldo with 451 goals in 438 games. Other sources attribute a disputed strike differently.
+- Obtain licensed hero photography and clearance for branding and likeness. The cover is generated art. The homepage audio comes from a supplied video. Confirm audio clearance before public release. Check historical copy against match reports before final publication. Real Madrid credits Ronaldo with 451 goals in 438 games. Other sources attribute a disputed strike differently.
 - Add recoverable fan accounts, MFA and role-based moderator access, audit logging, abuse escalation, bot challenges, legal review, age and parental consent policies, retention rules, contact information and a process for lost-device deletion.
 - Add video transcoding, scanning and metadata stripping before accepting untrusted public uploads. Current validation checks MP4 container and track durations, codecs, resolution and size. Photos are decoded and re-encoded with Sharp.
 - Load test and monitor. Move large galleries to tiled delivery and virtualized navigation, cache aggregated counts and move high-volume media to a dedicated processing pipeline. Current gallery batches are 100 contributions, and name search is limited to loaded batches. Position lookup searches all pages. The jersey uses unique position numbers with a flowing signature layout.
