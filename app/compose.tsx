@@ -17,6 +17,7 @@ import { countries, country, Kind, Profile } from "./data";
 import { events } from "./legacy/events";
 import { destination } from "./destinations";
 import { Photo } from "./site";
+import { DraftTools, onSubmitted, resumeDraft } from "./keepsakes";
 import { api } from "./client";
 
 const formMeta = {
@@ -249,11 +250,17 @@ export function Compose({
   const letter = kind === "Letter",
     capsule = kind === "Capsule";
   useEffect(() => {
+    const saved = resumeDraft(kind);
+    if (saved) {
+      setBody(saved.body);
+      remember(saved.memory);
+      return;
+    }
     if (letter)
       remember(
         events.find((e) => "#write-" + e[0] === location.hash)?.[1] || "",
       );
-  }, [letter]);
+  }, [kind, letter]);
   return (
     <section className="compose">
       <div className="desk">
@@ -288,6 +295,7 @@ export function Compose({
           fail("");
           try {
             await api("user", data);
+            if (letter || capsule) onSubmitted(kind, body, memory);
             done();
           } catch (err) {
             fail((err as Error).message);
@@ -346,6 +354,17 @@ export function Compose({
               {body.length.toLocaleString()} / 3,000
             </small>
           </label>
+        )}
+        {(letter || capsule) && (
+          <DraftTools
+            kind={kind}
+            body={body}
+            memory={memory}
+            restore={(d) => {
+              setBody(d.body);
+              remember(d.memory);
+            }}
+          />
         )}
         {(letter || kind === "Photo" || kind === "Video") && (
           <Attachment kind={kind} />

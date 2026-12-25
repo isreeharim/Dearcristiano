@@ -86,7 +86,12 @@ async function handle(req: NextRequest) {
       args.push(Number(get("before")));
     }
     const rows = await query(sql + " order by position desc limit 100", args);
-    return send(rows.map(({ owner, ...r }) => r));
+    const requested = Number(get("limit"));
+    const limit =
+      Number.isInteger(requested) && requested > 0
+        ? Math.min(requested, 100)
+        : 100;
+    return send(rows.slice(0, limit).map(({ owner, ...r }) => r));
   }
   if (!post && mode === "release")
     return send((await query("select * from capsule"))[0] || null);

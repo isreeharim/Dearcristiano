@@ -19,7 +19,7 @@ import {
 import dynamic from "next/dynamic";
 import { End, SiteBar, Photo, NextPage, Totals, useStats } from "./site";
 import { destination } from "./destinations";
-import { Entry, Profile, Kind, country } from "./data";
+import { Entry, Profile, Kind, country, countries } from "./data";
 import { api, fields } from "./client";
 import { events } from "./legacy/events";
 import { Compose, Sent, Prompt } from "./compose";
@@ -146,6 +146,10 @@ function Privacy() {
           "You can delete any contribution or erase your entire passport on the browser you used to join. Clearing site data or switching devices can remove your access. Signed media links expire after two minutes. We cannot recall downloaded copies.",
         ],
         [
+          "Drafts and saved memories",
+          "Saving a draft keeps its text on this browser, including any details you type. Anyone using the same browser can reopen it. Bookmarks store links to public contributions. Discard drafts in the editor and remove bookmarks in Fan Passport. Erasing your passport also clears these items here.",
+        ],
+        [
           "Community review",
           "Moderators check submissions before publication. The Final Letter stays private to you and the review team until a manual release. Report concerns from the contribution page. Request limits use short-lived hashed identifiers.",
         ],
@@ -172,9 +176,11 @@ function Privacy() {
 export default function Panel({
   view,
   letter = "",
+  memoryRoute = false,
 }: {
   view: string;
   letter?: string;
+  memoryRoute?: boolean;
 }) {
   const item = destination(view),
     kind = types[view],
@@ -192,6 +198,7 @@ export default function Panel({
     [composing, create] = useState(write),
     [sent, finish] = useState(false),
     [region, setRegion] = useState(""),
+    [filter, filterBy] = useState(""),
     [totals, setTotals] = useState<Record<string, number>>({}),
     [release, announce] = useState(""),
     [term, search] = useState(""),
@@ -268,7 +275,7 @@ export default function Panel({
         jobs.push(
           api(
             "wall&kind=" +
-              (readOnly ? "Letter" : kind || "") +
+              (readOnly && !memoryRoute ? "Letter" : kind || filter) +
               "&country=" +
               region +
               (before ? "&before=" + before : "") +
@@ -276,7 +283,9 @@ export default function Panel({
           ).then((data: Entry[]) => {
             if (n !== sequence.current) return;
             if (readOnly)
-              read(data[0]?.kind === "Letter" ? data[0] : undefined);
+              read(
+                memoryRoute || data[0]?.kind === "Letter" ? data[0] : undefined,
+              );
             next(data.length === 100);
             setRows((prev) => (before ? [...prev, ...data] : data));
           }),
@@ -294,13 +303,41 @@ export default function Panel({
     return () => {
       sequence.current++;
     };
-  }, [view, region, letter, attempt]);
+  }, [view, region, letter, attempt, filter, memoryRoute]);
+  useEffect(() => {
+    if (
+      view === "The Final Letter" &&
+      location.hash === "#resume" &&
+      loaded &&
+      !release
+    )
+      create(true);
+    if (passport && loaded && location.hash === "#saved")
+      document.getElementById("saved")?.scrollIntoView();
+  }, [loaded, view, passport, release]);
+  useEffect(() => {
+    if (!earth) return;
+    function sync() {
+      const code = new URLSearchParams(location.search).get("country") || "";
+      setRegion(countries.includes(code) ? code : "");
+    }
+    sync();
+    window.addEventListener("popstate", sync);
+    return () => window.removeEventListener("popstate", sync);
+  }, [earth]);
   useEffect(() => {
     if (!statsPage) return;
     const timer = setInterval(() => retry((a) => a + 1), 20000);
     return () => clearInterval(timer);
   }, [statsPage]);
   function select(code: string) {
+    if (earth) {
+      const url = new URL(location.href);
+      if (code) url.searchParams.set("country", code);
+      else url.searchParams.delete("country");
+      url.hash = "collection";
+      history.replaceState(null, "", url);
+    }
     setRegion(code);
     search("");
     if (code !== region) {
@@ -363,6 +400,7 @@ export default function Panel({
         <Sent kind={kind} />
       ) : detail ? (
         <Read
+          key={detail.id}
           row={detail}
           back={readOnly ? undefined : back}
           remove={
@@ -384,10 +422,14 @@ export default function Panel({
         <div className="pending">
           {retryNote ||
             (busy
-              ? "Opening this letter…"
-              : "This letter is unavailable or awaiting review.")}
-          <Link href="/letters" className="textLink">
-            Explore letters <ArrowRight size={17} />
+              ? "Opening this memory…"
+              : "This memory is unavailable or awaiting review.")}
+          <Link
+            href={memoryRoute ? "/fan-earth" : "/letters"}
+            className="textLink"
+          >
+            {memoryRoute ? "Explore Fan Earth" : "Explore letters"}{" "}
+            <ArrowRight size={17} />
           </Link>
         </div>
       ) : composing ? (
@@ -507,15 +549,20 @@ export default function Panel({
                       <h3>Participating countries</h3>
                       {Object.keys(totals).length ? (
                         Object.entries(totals).map(([code, total]) => (
-                          <div key={code}>
-                            <span>{country(code)}</span>
+                          <Link
+                            key={code}
+                            href={"/fan-earth?country=" + code + "#collection"}
+                          >
+                            <span>
+                              {country(code)} <ArrowUpRight size={14} />
+                            </span>
                             <meter
                               min={0}
                               max={stats?.total || Math.max(total, 1)}
                               value={total}
                             />
                             <b>{total}</b>
-                          </div>
+                          </Link>
                         ))
                       ) : (
                         <p>
@@ -560,6 +607,36 @@ export default function Panel({
                 )}
                 {isWall && (
                   <>
+                    {earth && (
+                      <div
+                        className="kindFilters"
+                        aria-label="Filter by contribution type"
+                        role="group"
+                      >
+                        {[
+                          ["", "All memories"],
+                          ["Letter", "Letters"],
+                          ["Photo", "Photos"],
+                          ["Video", "Videos"],
+                          ["Signature", "Signatures"],
+                        ].map(([code, label]) => (
+                          <button
+                            key={code}
+                            className="chip"
+                            aria-pressed={filter === code}
+                            onClick={() => {
+                              if (filter !== code) {
+                                setRows([]);
+                                next(false);
+                                filterBy(code);
+                              }
+                            }}
+                          >
+                            {label}
+                          </button>
+                        ))}
+                      </div>
+                    )}
                     <div className="wallTools">
                       <label>
                         <Search size={17} />
@@ -582,22 +659,23 @@ export default function Panel({
                       !error && (
                         <div className="emptyState">
                           <h4>
-                            {term || region
+                            {term || region || filter
                               ? "No matching memories"
                               : kind === "Video"
                                 ? "The first voice could be yours."
                                 : "The first page is waiting."}
                           </h4>
                           <p>
-                            {term || region
-                              ? "Try a different name or country."
+                            {term || region || filter
+                              ? "Try another name, country or type of memory."
                               : "New contributions appear here after moderation."}
                           </p>
-                          {term || region ? (
+                          {term || region || filter ? (
                             <button
                               className="textLink"
                               onClick={() => {
                                 select("");
+                                filterBy("");
                                 search("");
                               }}
                             >

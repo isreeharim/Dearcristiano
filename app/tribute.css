@@ -686,7 +686,7 @@ button:disabled {
   background: var(--red);
   box-shadow: 0 0 10px #e21b2c;
 }
-.countryList > div {
+.countryList > a {
   display: grid;
   grid-template-columns: 1fr 2fr 50px;
   gap: 20px;
@@ -1468,7 +1468,7 @@ button:disabled {
   .totals span {
     letter-spacing: 0.065em;
   }
-  .countryList > div {
+  .countryList > a {
     grid-template-columns: 1fr 1fr 32px;
   }
   .eraControls label {
@@ -1629,4 +1629,364 @@ button:disabled {
       }
     }
   }
+}
+.spotlight {
+  display: grid;
+  grid-template-columns: minmax(0, 0.88fr) minmax(0, 1.12fr);
+  gap: 6%;
+  align-items: center;
+  padding: clamp(35px, 5vw, 80px) 5%;
+  margin-bottom: clamp(46px, 7vw, 106px);
+  background:
+    linear-gradient(105deg, #0b0a0be6 16%, #1b0a0b8a 60%, #4b0b1061),
+    radial-gradient(ellipse at 78% 50%, #742319, transparent 67%), #14110e;
+  border: var(--line);
+  border-radius: 7px;
+  overflow: hidden;
+}
+.spotlightCopy h3 {
+  font-size: clamp(38px, 4.8vw, 84px);
+  margin: 18px 0;
+  max-width: 8em;
+  text-wrap: balance;
+  line-height: 1.05;
+}
+.spotlightCopy h3 span,
+.storyEditor h3 span,
+.keepsakes h3 span {
+  color: var(--red);
+}
+.spotlightCopy p {
+  font-size: clamp(15px, 1.16vw, 20px);
+  color: #ccc;
+  max-width: 27em;
+  line-height: 1.7;
+  margin-bottom: 22px;
+}
+.spotControls,
+.draftTools > div,
+.kindFilters {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+.spotControls {
+  margin-top: 32px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+}
+.spotFrame {
+  isolation: isolate;
+  position: relative;
+  margin: 10px;
+  min-width: 0;
+}
+.spotFrame:before,
+.spotFrame:after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: #c59f74;
+  rotate: 4deg;
+  border-radius: 4px;
+  box-shadow: 0 16px 38px #0008;
+}
+.spotFrame:before {
+  rotate: -4deg;
+  background: #74412d;
+}
+.spotCard {
+  color: #301e15;
+  display: grid;
+  width: 100%;
+  background: linear-gradient(144deg, #fffbef, #ebd7bc);
+  border-radius: 4px;
+  min-height: 300px;
+  gap: 18px;
+  padding: clamp(22px, 2.5vw, 42px);
+  animation: pageIn 0.45s ease-out;
+  overflow-wrap: anywhere;
+}
+.spotCard:hover {
+  color: #800917;
+}
+.spotCard > div {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-width: 0;
+  gap: 15px;
+}
+.spotCard .lineup {
+  margin-bottom: auto;
+}
+.spotCard small {
+  color: #6c4834;
+}
+.spotCard blockquote {
+  font:
+    italic clamp(20px, 1.9vw, 30px)/1.35 Georgia,
+    serif;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 4;
+  overflow: hidden;
+}
+.spotCard .hand {
+  font-size: clamp(32px, 3vw, 50px);
+  line-height: 1.1;
+  margin-top: auto;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+.spotCard.withPhoto {
+  grid-template-columns: 38% minmax(0, 1fr);
+}
+.spotCard img {
+  aspect-ratio: 3/4;
+  width: 100%;
+  object-fit: cover;
+  border: 6px solid white;
+  box-shadow: 0 3px 12px #48220b30;
+  rotate: -3deg;
+  align-self: center;
+}
+.draftTools {
+  display: grid;
+  gap: 9px;
+}
+.draftTools > div {
+  gap: 12px 20px;
+}
+.draftTools .textLink:disabled,
+.storyList button:disabled,
+.storyOptions .primary:disabled {
+  cursor: default;
+}
+.draftTools small:empty {
+  display: none;
+}
+.savedShortcut {
+  display: flex;
+  margin-top: 24px;
+}
+.saveMemory[aria-pressed="true"],
+.kindFilters button[aria-pressed="true"] {
+  color: #f8ddaa;
+  background: #2b2114;
+  border-color: var(--gold);
+}
+.kindFilters {
+  gap: 9px;
+}
+.keepsakes {
+  padding-top: 45px;
+  border-top: var(--line);
+  margin-top: 18px;
+  scroll-margin: 26px;
+}
+.keepsakes > small,
+.keepsakes > .textLink {
+  margin-top: 22px;
+}
+.draftLink {
+  color: var(--gold);
+  margin: 0 26px 20px 0;
+  font-weight: 650;
+}
+.savedEntry {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 14px 0;
+  border-bottom: var(--line);
+}
+.savedEntry a {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 16px;
+  overflow-wrap: anywhere;
+  flex: 1;
+}
+.savedEntry a small,
+.savedEntry a .kicker {
+  grid-column: 1/-1;
+}
+.savedEntry button.round {
+  color: var(--gold);
+  flex-shrink: 0;
+}
+.countryList a span {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.countryList a svg {
+  color: var(--gold);
+  flex-shrink: 0;
+}
+.storyEditor {
+  width: min(94vw, 820px);
+  padding: clamp(18px, 3vw, 35px);
+  background: #121111;
+  max-height: 94svh;
+  overflow: auto;
+}
+.storyEditor h3 {
+  font-size: clamp(26px, 3vw, 42px);
+  margin: 0;
+}
+.storyBody {
+  display: grid;
+  grid-template-columns: 0.85fr 1.15fr;
+  gap: 28px;
+  margin-top: 24px;
+  align-items: start;
+}
+.storyBody canvas {
+  width: 100%;
+  height: auto;
+  border: var(--line);
+  border-radius: 7px;
+}
+.storyOptions {
+  display: grid;
+  gap: 15px;
+  min-width: 0;
+}
+.storyOptions p {
+  font-size: 15px;
+  line-height: 1.5;
+}
+.storyList {
+  display: grid;
+  max-height: min(31svh, 290px);
+  overflow: auto;
+  border-block: var(--line);
+  overscroll-behavior: contain;
+}
+.storyList button {
+  padding: 12px 6px;
+  text-align: left;
+  gap: 14px;
+  line-height: 1.4;
+  font-size: 15px;
+}
+.storyList button + button {
+  border-top: var(--line);
+}
+.storyList button > span:first-child {
+  border: 1px solid #fff6;
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+  border-radius: 4px;
+  display: grid;
+  place-items: center;
+}
+.storyList button[aria-pressed="true"] span:first-child {
+  background: var(--red);
+  border-color: var(--red);
+}
+.storyList button[aria-pressed="true"] {
+  color: #ffe8bf;
+}
+.storyList button:focus-visible {
+  outline-offset: -2px;
+}
+.storyList > small {
+  padding: 14px;
+}
+.storyOptions > small {
+  text-align: center;
+}
+@media (max-width: 1040px) {
+  .spotCard.withPhoto {
+    grid-template-columns: 1fr;
+  }
+  .spotCard img {
+    width: 45%;
+    aspect-ratio: 1.5;
+    justify-self: center;
+  }
+}
+@media (max-width: 720px) {
+  .spotlight {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 28px;
+    padding: 28px 6% 36px;
+  }
+  .spotlightCopy h3 {
+    max-width: none;
+    font-size: clamp(31px, 8.2vw, 48px);
+  }
+  .spotControls {
+    margin-top: 19px;
+  }
+  .spotCard {
+    min-height: 243px;
+  }
+  .spotCard img {
+    width: 68%;
+  }
+  .storyBody {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 18px;
+    margin-top: 16px;
+  }
+  .storyBody canvas {
+    max-height: 30svh;
+    width: auto;
+    margin: auto;
+  }
+  .storyOptions {
+    gap: 11px;
+  }
+  .storyOptions p,
+  .storyOptions > small {
+    font-size: 13px;
+  }
+  .storyList {
+    max-height: 22svh;
+  }
+  .storyEditor .lineup {
+    gap: 8px;
+  }
+  .storyEditor .round {
+    flex-shrink: 0;
+    width: 34px;
+    height: 34px;
+  }
+  .countryList a span {
+    gap: 5px;
+    font-size: 14px;
+  }
+  .countryList > a {
+    gap: 8px;
+  }
+}
+
+.storySearch {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.storySearch .chip {
+  white-space: nowrap;
+  font-size: 13px;
+}
+.storySearch .chip[aria-pressed="true"] {
+  color: var(--gold);
+  border-color: var(--gold);
+}
+.storySearch .chip:disabled {
+  cursor: default;
+}
+.spotCard img {
+  object-position: 75% center;
 }

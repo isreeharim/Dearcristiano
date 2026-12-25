@@ -1,9 +1,9 @@
-import { useState } from "react";
+import { useState, useMemo } from "react";
 import { age } from "./data";
 import { events } from "./legacy/events";
 import Link from "next/link";
 import { chapters } from "./legacy/chapters";
-import { Download } from "lucide-react";
+import { StoryDesigner } from "./story";
 export function download(title: string, lines: string[], story = false) {
   const c = document.createElement("canvas");
   c.width = 1080;
@@ -53,22 +53,15 @@ export function download(title: string, lines: string[], story = false) {
   link.href = c.toDataURL();
   link.click();
 }
-export function downloadEra(birth: string) {
-  const list = events.filter(([day]) => day >= birth);
-  const count = Math.min(8, list.length);
-  const lines = Array.from({ length: count }, (_, i) => {
-    const [d, t] =
-      list[Math.round((i * (list.length - 1)) / Math.max(1, count - 1))];
-    return d.slice(0, 4) + "   /   Age " + age(birth, d) + "   ·   " + t;
-  });
-  if (lines.length) download("My Ronaldo Era", lines, true);
-}
 export function Timeline() {
   const [birth, set] = useState(""),
     [index, choose] = useState(0);
   const max = new Date().toISOString().slice(0, 10);
   const valid = birth >= "1900-01-01" && birth <= max;
-  const list = valid ? events.filter(([d]) => d >= birth) : [];
+  const list = useMemo(
+    () => (valid ? events.filter(([d]) => d >= birth) : []),
+    [birth, valid],
+  );
   const [date, title, story, art] =
     list[index] || events.find((e) => e[0] === "2016-07-10")!;
   const milestone = chapters[art];
@@ -90,10 +83,7 @@ export function Timeline() {
           />
         </label>
         {list.length > 0 ? (
-          <button className="primary" onClick={() => downloadEra(birth)}>
-            <Download size={16} />
-            Download Instagram Story
-          </button>
+          <StoryDesigner key={birth} birth={birth} list={list} />
         ) : (
           <p>
             {birth && !valid

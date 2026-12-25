@@ -45,3 +45,11 @@ The homepage links to /letters, /fan-earth, /legacy, /infinite-seven, /my-ronald
 Manage the order and text of the experiences in app/destinations.ts. The WebP covers in public/tribute are AI-generated illustrations arranged in two 2×2 sheets. They are independent of the live collections and never contribute to their counts.
 
 Run `node tests/experiences.cjs` after `npm test` on a disposable local installation. The browser test uses the seven-second fixture produced by the API test. It creates a temporary contributor, approves a letter, checks discovery, submits the other four types, and erases the test passport.
+
+## Discovering and saving memories
+
+The homepage shows up to seven recent public contributions. A letter keeps its /letters/[id] link. Other public contributions use /memories/[id]. Both readers use the existing moderated endpoint. A removed or unpublished contribution becomes unavailable even when the visitor saved a link. Fan Earth accepts a two-letter country code, for example /fan-earth?country=PT#collection. Type filters use the same queries as the original collections.
+
+Fan Passport includes a browser-local reading list of up to 40 public contribution IDs and shortcuts to saved drafts. The two editors can each save one text-only draft on explicit request. Browser storage does not include selected files, names from identity fields or dates of birth. Text in a draft is accessible to anyone using the browser profile. Submitting the exact saved text removes that draft. Erasing a passport clears its local bookmarks and drafts on that origin.
+
+My Ronaldo Era previews a 1080 × 1920 PNG with up to seven chosen moments. The browser renders the export using the bundled cover illustration and career archive. Run `node tests/personal.cjs` for draft and Story tests against a running local build. The existing experiences test also verifies bookmarks, moderation, removal, country filters and sharing.

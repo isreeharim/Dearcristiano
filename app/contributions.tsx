@@ -16,6 +16,7 @@ import {
 import { Entry, country, Profile, countries } from "./data";
 import { api, privateMedia, fields } from "./client";
 import { download } from "./cards";
+import { Keepsakes, SaveMemory, publicPath, clearDevice } from "./keepsakes";
 import { Consent, Identity } from "./compose";
 
 export function Media({
@@ -139,13 +140,13 @@ export function Read({
 }) {
   const [msg, note] = useState("");
   async function share() {
-    const url = location.origin + "/letters/" + row.id;
+    const url = location.origin + publicPath(row);
     try {
       if (navigator.share)
         await navigator.share({ title: "Dear Cristiano", url });
       else {
         await navigator.clipboard.writeText(url);
-        note("Letter link copied.");
+        note("Link copied.");
       }
     } catch (e) {
       if ((e as Error).name !== "AbortError") note(url);
@@ -158,8 +159,12 @@ export function Read({
           <ArrowLeft size={16} /> Back to collection
         </button>
       ) : (
-        <Link href="/letters" className="textLink">
-          <ArrowLeft size={16} /> All letters
+        <Link
+          href={row.kind === "Letter" ? "/letters" : "/fan-earth"}
+          className="textLink"
+        >
+          <ArrowLeft size={16} />{" "}
+          {row.kind === "Letter" ? "All letters" : "Fan Earth"}
         </Link>
       )}
       <article className="paper">
@@ -183,14 +188,25 @@ export function Read({
           </>
         )}
         <p className="hand">{row.name}</p>
-        <small>{country(row.country)}</small>
+        <Link
+          className="textLink"
+          href={"/fan-earth?country=" + row.country + "#collection"}
+        >
+          {country(row.country)} <ArrowUpRight size={16} />
+        </Link>
       </article>
       <div className="readerActions">
+        {row.status === "approved" && (!remove || row.kind !== "Capsule") && (
+          <>
+            <SaveMemory id={row.id} />
+            <button className="chip" onClick={share}>
+              <Share2 size={16} /> Share{" "}
+              {row.kind === "Letter" ? "letter" : "memory"}
+            </button>
+          </>
+        )}
         {row.kind === "Letter" && row.status === "approved" && (
           <>
-            <button className="chip" onClick={share}>
-              <Share2 size={16} /> Share letter
-            </button>
             <button
               className="chip"
               onClick={() =>
@@ -228,6 +244,9 @@ export function Read({
         )}
       </div>
       {msg && <p role="status">{msg}</p>}
+      <Link className="textLink savedShortcut" href="/fan-passport#saved">
+        Saved memories in Fan Passport <ArrowRight size={16} />
+      </Link>
       {!remove && (
         <Link className="primary" href="/write">
           Write your own letter <ArrowRight size={17} />
@@ -256,6 +275,7 @@ export function Passport({
     note("");
     try {
       await api("user", body);
+      if (body.get("action") === "erase") clearDevice();
       await reload();
       sign("");
       choose("");
@@ -365,7 +385,7 @@ export function Passport({
               onClick={() => {
                 if (
                   confirm(
-                    "Delete your passport and every contribution permanently?",
+                    "Permanently delete your passport, all contributions and local drafts and bookmarks?",
                   )
                 )
                   run(fields({ action: "erase" }));
@@ -376,6 +396,7 @@ export function Passport({
           </div>
         </div>
       )}
+      <Keepsakes />
     </>
   );
 }

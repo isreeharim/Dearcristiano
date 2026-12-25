@@ -85,8 +85,21 @@ const name = "Local test " + Date.now();
     );
     await go("letters/" + letterId);
     await loc(".reader img").waitFor();
-    await go("fan-earth");
-    await loc(".mapCopy select").selectOption("PT");
+    await click(".saveMemory");
+    await click(".savedShortcut");
+    await loc(".savedEntry a").filter({ hasText: name }).waitFor();
+    await click(".savedEntry a");
+    await loc(".reader img").waitFor();
+    await click(".reader article a");
+    await p.waitForFunction(
+      () => document.querySelector(".mapCopy h3")?.textContent === "Portugal",
+    );
+    await loc(".kindFilters button").filter({ hasText: "Videos" }).click();
+    await loc(".emptyState").waitFor();
+    await loc(".kindFilters button").filter({ hasText: "Photos" }).click();
+    console.log(
+      "Bookmark retrieval, country link and contribution filters passed",
+    );
     await loc(".fanCard").filter({ hasText: name }).waitFor();
     assert.equal(await loc(".mapCopy h3").textContent(), "Portugal");
     console.log(
@@ -115,12 +128,43 @@ const name = "Local test " + Date.now();
       await loc(".sent").waitFor();
       console.log(page, "submitted");
     }
+    await go("admin");
+    await loc("input[type=password]").fill(secret);
+    await click(".keyForm button");
+    const sig = article.filter({ hasText: "Signature #" });
+    await sig.getByText("Approve", { exact: true }).click();
+    await sig.waitFor({ state: "detached" });
+    await go("");
+    await loc(".spotCard").filter({ hasText: name }).waitFor();
+    const path = await loc(".spotCard").getAttribute("href");
+    assert(path.startsWith("/memories/"));
+    await click('[aria-label="Next memory"]');
+    assert(
+      (await loc(".spotCard").getAttribute("href")).startsWith("/letters/"),
+    );
+    if (process.env.VISUAL) {
+      for (const width of [390, 1320]) {
+        await p.setViewportSize({ width, height: 900 });
+        await loc(".spotlight").scrollIntoViewIfNeeded();
+        await p.waitForTimeout(250);
+        await loc(".spotlight").screenshot({
+          path: "scratch/spot" + width + ".jpg",
+        });
+      }
+    }
+    await go(path.slice(1));
+    await loc(".reader .saveMemory").waitFor();
+    await click(".saveMemory");
+    console.log("Homepage spotlight and public signature links passed");
     await go("fan-passport");
     await loc(".historyList").waitFor();
     assert.equal(await loc(".fanCard").count(), 5);
     p.on("dialog", (d) => d.accept());
     await click(".historyList .textLink");
     await loc(".duo form").waitFor();
+    assert.equal(await loc(".savedEntry").count(), 0);
+    await go(path.slice(1));
+    await p.getByText("This memory is unavailable", { exact: false }).waitFor();
     assert.deepEqual(errors, []);
     console.log("Passport erasure passed");
   } finally {

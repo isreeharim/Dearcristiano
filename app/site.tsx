@@ -4,6 +4,7 @@ import Link from "next/link";
 import { ArrowRight, ArrowUpRight, Menu, X, Feather } from "lucide-react";
 import { SoundButton } from "./sound";
 import { journey, Destination } from "./destinations";
+import { FanSpotlight } from "./keepsakes";
 import type { Stats } from "./data";
 export function useStats(enabled = true) {
   const [stats, set] = useState<Stats>();
@@ -207,6 +208,7 @@ export function HomeIndex({
         <h2>“{quote}”</h2>
         <div className="hand">With love, The World.</div>
       </div>
+      <FanSpotlight />
       <div className="bookHead">
         <h3>
           Explore the tribute<span>.</span>

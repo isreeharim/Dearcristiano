@@ -21,7 +21,7 @@ import { chapters, honours } from "./chapters";
 import { events } from "./events";
 import sources from "./sources.json";
 import { age } from "../data";
-import { downloadEra } from "../cards";
+import { downloadEra } from "../story";
 import { SiteBar, NextPage, End } from "../site";
 import { journey } from "../destinations";
 const two = (n: number) => String(n).padStart(2, "0");
