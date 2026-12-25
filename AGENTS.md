@@ -15,3 +15,7 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
 
 <!-- END:nextjs-agent-upgrade -->
+
+## Dear Cristiano delivery
+
+After completing and verifying an update to this project, commit the relevant changes and push them to the current branch on `origin` automatically. Exclude secrets, local artifacts, and unrelated edits. Never force-push.

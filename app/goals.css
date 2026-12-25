@@ -1,0 +1,471 @@
+.goalJump {
+  position: absolute;
+  z-index: 1;
+  bottom: calc(4.3% - 11px);
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 6px 14px 6px 7px;
+  border-radius: 40px;
+  border: 1px solid #c9a96e62;
+  background: #0a0806b8;
+  font-size: 10px;
+  line-height: 1;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  font-weight: 750;
+  gap: 8px;
+  color: #dfd6c8;
+}
+.goalJump:hover {
+  border-color: var(--gold);
+  background: #241b12;
+}
+.goalJump span {
+  width: 27px;
+  height: 27px;
+  background: url(/tribute/ball.webp) center/contain;
+}
+.goalJump strong {
+  color: white;
+  font-size: 14px;
+  letter-spacing: 0.04em;
+}
+.goalJump b,
+.goalJump svg {
+  color: #ebc98f;
+}
+.goalScene {
+  text-align: center;
+  background: linear-gradient(#030303, #080808);
+  overflow: hidden;
+  isolation: isolate;
+  padding-bottom: 60px;
+}
+.goalPitch {
+  max-width: 1840px;
+  height: clamp(490px, min(50vw, 80svh), 920px);
+  position: relative;
+  margin: auto;
+  --ball: clamp(200px, min(19vw, 30svh), 350px);
+}
+.goalPitch:before,
+.goalLights {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: url(/tribute/stadium.webp) center / 100% 100% no-repeat;
+  mask-image: linear-gradient(
+    transparent,
+    #000 22%,
+    #000 74%,
+    transparent 100%
+  );
+}
+.goalLights {
+  background:
+    radial-gradient(ellipse 25% 23% at 12% 27%, #ed1b2d77, transparent),
+    radial-gradient(ellipse 25% 23% at 88% 27%, #fab34e70, transparent);
+  mix-blend-mode: screen;
+}
+.entered .goalLights {
+  animation: lights 4s ease-in-out alternate 2;
+}
+.goalLabel {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  position: absolute;
+  width: 100%;
+  top: 7%;
+  font-size: clamp(10px, 0.84vw, 15px);
+  text-transform: uppercase;
+  font-weight: 750;
+  letter-spacing: 0.28em;
+  color: #e4c48c;
+}
+.goalLabel:before,
+.goalLabel:after {
+  content: "";
+  width: 38px;
+  height: 1px;
+  background: var(--gold);
+}
+.goalScene h2 {
+  position: absolute;
+  top: 15%;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  display: flex;
+  justify-content: center;
+  gap: min(14vw, 24svh);
+  font: 400 clamp(68px, min(8.8vw, 14svh), 164px)/1.12 var(--display);
+  text-transform: uppercase;
+  text-shadow: 0 6px 28px #0009;
+  letter-spacing: -0.023em;
+  color: #faf7f1;
+}
+.goalScene h2 span {
+  width: 40%;
+  text-align: right;
+}
+.goalScene h2 span + span {
+  text-align: left;
+  color: #f8d28a;
+  background: linear-gradient(170deg, #ffefc5 16%, #c08f4f 50%, #ffdfaf 80%);
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  text-shadow: none;
+  letter-spacing: 0.02em;
+}
+.goalPortrait {
+  position: absolute;
+  top: 13.5%;
+  height: 62.5%;
+  width: auto;
+  left: 50%;
+  transform: translateX(-50%);
+  mask-image: linear-gradient(black 58%, #000a 84%, transparent);
+  filter: drop-shadow(-4px 0 8px #eb1b2b44) drop-shadow(5px 0 9px #f6af5140);
+}
+.goalSpot {
+  position: absolute;
+  width: var(--ball);
+  height: var(--ball);
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: 6%;
+}
+.goalSpot:before {
+  content: "";
+  background: radial-gradient(ellipse, #000 14%, #000c 36%, transparent 70%);
+  position: absolute;
+  inset: 87% -20% -6%;
+}
+.goalBall,
+.goalBall > span {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  width: 100%;
+  height: 100%;
+  color: #fff6df;
+  border-radius: 50%;
+  gap: 0;
+}
+.goalBall > span {
+  pointer-events: none;
+  background:
+    radial-gradient(
+      closest-side,
+      #040404e0 25%,
+      #04040490 61%,
+      transparent 96%
+    ),
+    url(/tribute/ball.webp) center/contain;
+}
+.goalBall strong {
+  font: 400 calc(var(--ball) * 0.35)/1.1 var(--display);
+  text-shadow: 0 4px 8px black;
+  margin-top: 4%;
+}
+.goalBall .fourDigits {
+  font-size: calc(var(--ball) * 0.253);
+}
+.goalBall small {
+  color: #edcb8c;
+  font-weight: 800;
+  font-size: calc(var(--ball) * 0.048);
+  text-transform: uppercase;
+  letter-spacing: 0.26em;
+  margin-top: 2%;
+  text-shadow: 0 2px 4px black;
+}
+.goalBall:hover,
+.goalBall:focus-visible {
+  filter: brightness(1.2);
+}
+.goalDetails {
+  position: relative;
+  margin: -0.6em auto 0;
+  width: min(500px, 85%);
+}
+.goalDetails p {
+  font: 400 clamp(28px, 2.8vw, 52px)/1.2 var(--display);
+  text-transform: uppercase;
+}
+.goalDetails strong,
+.achieved .goalDetails p,
+.achieved .goalBall strong {
+  color: #f6ce88;
+  font-weight: 400;
+}
+.goalDetails progress {
+  display: block;
+  appearance: none;
+  width: 100%;
+  height: 4px;
+  background: #46413b;
+  border-radius: 5px;
+  margin: 18px auto 8px;
+  overflow: hidden;
+  box-shadow: 0 0 20px #ffb85240;
+}
+.goalDetails progress::-webkit-progress-bar {
+  background: transparent;
+}
+.goalDetails progress::-webkit-progress-value {
+  background: linear-gradient(90deg, #e21b2c, #edb362 94%, #fff0c7);
+}
+.goalDetails progress::-moz-progress-bar {
+  background: linear-gradient(90deg, #e21b2c, #edb362 94%, #fff0c7);
+}
+.goalSource {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #c5bfb5;
+  font-size: 12px;
+  font-weight: 550;
+  gap: 12px;
+}
+.goalSource a {
+  font-weight: 800;
+  gap: 3px;
+  color: #f2cf96;
+}
+.goalSource button,
+.goalSource a {
+  min-height: 44px;
+}
+.goalSource button {
+  min-width: 44px;
+  justify-content: center;
+  margin-left: -12px;
+}
+.goalSource button:disabled svg {
+  animation: checking 1s linear infinite;
+}
+.goalSource span {
+  border-left: 1px solid #ffffff42;
+  padding-left: 12px;
+}
+.entered .kickoff {
+  animation: ballIn 1s both;
+}
+.shootLeft,
+.shootRight {
+  --dx: max(-33vw, -610px);
+  animation: shoot 1.25s both;
+}
+.shootRight {
+  --dx: min(33vw, 610px);
+}
+.achieved .goalBall {
+  box-shadow: 0 0 56px #f6bf5366;
+}
+@keyframes checking {
+  to {
+    transform: rotate(1turn);
+  }
+}
+@keyframes lights {
+  from {
+    opacity: 0.1;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes ballIn {
+  0% {
+    transform: translateY(-40%) scale(0.85);
+    opacity: 0;
+    animation-timing-function: ease-in;
+  }
+  38% {
+    transform: translateY(0);
+    opacity: 1;
+    animation-timing-function: ease-out;
+  }
+  58% {
+    transform: translateY(-13%);
+    animation-timing-function: ease-in;
+  }
+  77% {
+    transform: translateY(0);
+    animation-timing-function: ease-out;
+  }
+  89% {
+    transform: translateY(-4%);
+    animation-timing-function: ease-in;
+  }
+  100% {
+    transform: translateY(0);
+  }
+}
+@keyframes shoot {
+  0% {
+    transform: translate(0) scale(1);
+  }
+  34% {
+    transform: translate(var(--dx), -60%) scale(0.27) rotate(400deg);
+  }
+  46% {
+    transform: translate(var(--dx), -38%) scale(0.25) rotate(440deg);
+    opacity: 1;
+  }
+  59% {
+    transform: translate(var(--dx), -34%) scale(0.24) rotate(465deg);
+    opacity: 0;
+  }
+  60% {
+    transform: translateY(-22%) scale(0.86);
+    opacity: 0;
+  }
+  88% {
+    transform: translateY(0) scale(1);
+    opacity: 1;
+  }
+  94% {
+    transform: translateY(-3%);
+  }
+  100% {
+    transform: translateY(0);
+  }
+}
+@media (min-width: 1841px) {
+  .goalPitch:before {
+    mask-image:
+      linear-gradient(90deg, transparent, black 6%, black 94%, transparent),
+      linear-gradient(transparent, #000 22%, #000 74%, transparent 100%);
+    mask-composite: intersect;
+  }
+}
+@media (max-width: 940px) {
+  .goalScene h2 {
+    font-size: 8.6vw;
+  }
+  .goalPortrait {
+    height: auto;
+    width: 52%;
+    top: auto;
+    bottom: 25%;
+  }
+}
+@media (max-width: 740px) {
+  .goalJump {
+    left: 6%;
+    top: clamp(82px, 11svh, 118px);
+    transform: none;
+    bottom: auto;
+    font-size: 9px;
+    padding: 4px 10px 4px 5px;
+    gap: 5px;
+  }
+  .goalJump strong {
+    font-size: 12px;
+  }
+  .goalJump span {
+    width: 24px;
+    height: 24px;
+  }
+  .goalPitch {
+    height: clamp(460px, 107vw, 650px);
+    --ball: clamp(155px, 38vw, 218px);
+  }
+  .goalPitch:before,
+  .goalLights {
+    top: auto;
+    bottom: 12%;
+    height: 59vw;
+    max-height: 410px;
+  }
+  .goalLabel {
+    top: 8%;
+    font-size: 9px;
+  }
+  .goalScene h2 {
+    top: 15%;
+    font-size: 12vw;
+    gap: 0.19em;
+  }
+  .goalScene h2 span {
+    width: auto;
+  }
+  .goalPortrait {
+    bottom: 27%;
+    width: 79%;
+    max-height: 43%;
+  }
+  .goalSpot {
+    bottom: 4%;
+  }
+  .goalDetails {
+    margin: 8px auto 0;
+  }
+  .goalDetails p {
+    font-size: 27px;
+  }
+  .goalSource {
+    font-size: 11px;
+    gap: 9px;
+  }
+  .goalSource span {
+    padding-left: 9px;
+  }
+  .goalScene {
+    padding-bottom: 38px;
+  }
+}
+
+.goalLast i {
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  background: #fc3645;
+  box-shadow: 0 0 8px #ff3b46a6;
+  border-radius: 50%;
+  margin: 0 7px 1px 0;
+}
+.goalLast time {
+  white-space: nowrap;
+}
+@media (max-width: 370px) {
+  .goalDetails {
+    width: 94%;
+  }
+  .goalSource {
+    font-size: 10px;
+  }
+}
+@media (min-width: 741px) and (max-width: 860px) {
+  .goalJump {
+    font-size: 9px;
+    gap: 5px;
+  }
+  .goalJump strong {
+    font-size: 12px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .goalLights.litLeft {
+    background: radial-gradient(
+      ellipse 22% 17% at 17% 60%,
+      #fc353599,
+      transparent
+    );
+  }
+  .goalLights.litRight {
+    background: radial-gradient(
+      ellipse 22% 17% at 83% 60%,
+      #f9bf7299,
+      transparent
+    );
+  }
+}

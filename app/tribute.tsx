@@ -5,7 +5,6 @@ import {
   ChevronDown,
   BookUser,
   Feather,
-  ArrowDown,
   Menu,
   X,
   Play,
@@ -14,6 +13,7 @@ import { features } from "./data";
 import { useRouter } from "next/navigation";
 import { End, HomeIndex, useStats } from "./site";
 import { pathFor } from "./destinations";
+import { GoalCounter, GoalJump, useTally } from "./goal-counter";
 import { SoundButton } from "./sound";
 import Link from "next/link";
 import Image from "next/image";
@@ -87,6 +87,7 @@ export default function Tribute() {
     t = languages[lang];
   const [menu, toggle] = useState("");
   const stats = useStats();
+  const tally = useTally();
   const router = useRouter();
   useEffect(() => {
     document.documentElement.lang = lang.toLowerCase();
@@ -237,6 +238,7 @@ export default function Tribute() {
             </Link>
           </div>
         </div>
+        <GoalJump lang={lang} goals={tally.score.goals} />
         <div className="base">
           <Link className="live" href="/statistics">
             <i />
@@ -260,13 +262,10 @@ export default function Tribute() {
               "Global statistics"
             )}
           </Link>
-          <a className="scroll" href="#world">
-            <ArrowDown size={17} />
-            {t[13]}
-          </a>
           <SoundButton label={t[14]} />
         </div>
       </section>
+      <GoalCounter lang={lang} {...tally} />
       <HomeIndex stats={stats} quote={t[17]} from={t[18]} />
       <End />
     </main>

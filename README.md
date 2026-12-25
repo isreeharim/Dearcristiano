@@ -8,6 +8,14 @@ Run `npm ci`, then `npm run dev` on port 3000. Local mode creates a SQLite datab
 
 For a disposable local database only, run `npm test` with the local server running and FFmpeg installed. It posts a letter with a photo, moderates it, checks duplicate signatures and the capsule embargo, validates video and deletes the test account. Never run it against a live service. No seed contributions are bundled.
 
+## Road to 1,000
+
+The homepage links to `/#goals`. While the tab is visible it checks `/api/goals` every minute. The route caches the verified [ESPN tracker](https://www.espn.com/soccer/story/_/id/46751020/cristiano-ronaldo-goal-tracker-road-1000-career-goals) tally for 60 seconds and shares responses through the CDN. Publication and caching can delay updates. The displayed date is the article revision date in UTC.
+
+The parser checks the labelled career total against the latest goal heading. An unavailable or inconsistent source leaves the last verified value in place, with a dated snapshot in `app/goals-data.ts` for cold starts. Review the parser if ESPN changes its layout, particularly at the milestone. Update the snapshot only after checking the source. Confirm data reuse rights or replace the source with a licensed feed before public launch.
+
+Run `node tests/goals.cjs` against a local server with Chromium installed. The test simulates the milestone and source outage in the browser, without changing the public total.
+
 ## Review
 
 Open /admin directly in a new tab. The moderator key is ADMIN_SECRET from the workspace .env.local. The staging environment was initialized with the same value for review. Rotate it in Vercel and redeploy after handover. Never use this shared credential for a public launch. The console includes moderation filters, report counts, fan suspension and reinstatement, and totals. Rejecting removes a post from public views. Suspensions hide the fan's contributions. Verify the actual retirement announcement manually before releasing the capsule. The release form accepts a cristianoronaldo.com or fpf.pt HTTPS link and requires confirmation. Release publishes approved entries and closes intake. This action is irreversible through the UI.
