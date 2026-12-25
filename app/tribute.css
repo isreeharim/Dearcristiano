@@ -1087,56 +1087,6 @@ button:disabled {
   background: var(--red);
   border: none;
 }
-.experience .viewer {
-  height: auto;
-  max-height: 72svh;
-  background: radial-gradient(ellipse, #231412, transparent 70%), #101010;
-  border: var(--line);
-  padding: 30px 10px;
-}
-.viewer .shirt {
-  background:
-    repeating-linear-gradient(110deg, #00000013 0 2px, transparent 2px 5px),
-    linear-gradient(110deg, #630810, #c41428 38%, #9f0d1e 65%, #630810);
-}
-.viewer .shirt:before {
-  content: "RONALDO";
-  position: absolute;
-  top: 13%;
-  left: 0;
-  right: 0;
-  text-align: center;
-  font: 8cqw var(--display);
-  letter-spacing: 0.045em;
-  color: #ffedcf;
-}
-.viewer .shirt strong {
-  font-size: 61cqw;
-  color: #ffedcf;
-  top: 14%;
-}
-.viewer .shirt > div {
-  inset: 25% 20% 3%;
-}
-.viewer .shirt button {
-  color: white;
-  font-size: 5cqw;
-  max-width: 100%;
-  overflow-wrap: anywhere;
-  text-shadow:
-    0 1px 4px #000,
-    0 1px 9px #000;
-  background: #25020570;
-  border-radius: 5px;
-}
-
-.viewer .seven i {
-  background: linear-gradient(140deg, #c72330, #87101c);
-}
-.viewer .seven button,
-.viewer .seven i {
-  border-color: #17070a;
-}
 @media (max-width: 1050px) {
   .featureCover {
     min-height: 545px;
@@ -1494,59 +1444,6 @@ button:disabled {
   font-size: 14px;
   margin-top: 20px;
 }
-.galleryStage {
-  display: grid;
-  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
-  align-items: center;
-  gap: 6vw;
-}
-.galleryStage .viewer {
-  margin-bottom: 12px;
-}
-.galleryStage .viewer .shirt,
-.galleryStage .viewer .seven {
-  width: 100%;
-}
-.galleryTools {
-  grid-area: 1/2;
-  display: grid;
-  gap: 18px;
-  grid-template-columns: minmax(0, 1fr);
-}
-.galleryTools h3,
-.galleryTools p {
-  margin: 0;
-}
-.galleryTools .rows {
-  max-height: 230px;
-  overflow: auto;
-}
-.scaleTools {
-  display: flex;
-  align-items: center;
-  gap: 13px;
-}
-.scaleTools .textLink {
-  margin-left: auto;
-  font-size: 13px;
-}
-.scaleTools .chip:disabled {
-  cursor: default;
-}
-@media (max-width: 800px) {
-  .galleryStage {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 24px;
-  }
-  .galleryTools {
-    grid-area: auto;
-    gap: 12px;
-  }
-  .galleryTools p {
-    font-size: 15px;
-  }
-}
-
 .passTicket .brand {
   display: flex;
   align-items: center;
@@ -1565,9 +1462,7 @@ button:disabled {
   display: flex;
   align-items: center;
 }
-.galleryTools .rows button {
-  overflow-wrap: anywhere;
-}
+
 .featureCover button:disabled {
   opacity: 1;
 }

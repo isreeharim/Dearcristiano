@@ -25,7 +25,7 @@ For the alternative direct Supabase adapter, provision a separate environment, a
 - Obtain licensed hero photography and clearance for branding and likeness. The cover is generated art. The homepage audio comes from a supplied video. Confirm audio clearance before public release. Check historical copy against match reports before final publication. Real Madrid credits Ronaldo with 451 goals in 438 games. Other sources attribute a disputed strike differently.
 - Add recoverable fan accounts, MFA and role-based moderator access, audit logging, abuse escalation, bot challenges, legal review, age and parental consent policies, retention rules, contact information and a process for lost-device deletion.
 - Add video transcoding, scanning and metadata stripping before accepting untrusted public uploads. Current validation checks MP4 container and track durations, codecs, resolution and size. Photos are decoded and re-encoded with Sharp.
-- Load test and monitor. Move large galleries to tiled delivery and virtualized navigation, cache aggregated counts and move high-volume media to a dedicated processing pipeline. Current gallery batches are 100 contributions, and name search is limited to loaded batches. Position lookup searches all pages. The jersey uses unique position numbers with a flowing signature layout.
+- Load test and monitor. Move large galleries to tiled delivery and virtualized navigation, cache aggregated counts and move high-volume media to a dedicated processing pipeline. Current gallery batches are 100 contributions, and name search is limited to loaded batches. Position lookup searches all pages. The jersey preserves permanent position numbers. Signature placement reflows within each displayed group.
 - Translate the remaining pages. English, Portuguese and Spanish currently cover the opening screen and primary navigation. Test assistive technology and slower devices before release.
 - Verify backups, restore procedures, security headers, rate limits, privacy documentation and paid-service limits. Configure a production domain only after launch review.
 
@@ -53,3 +53,12 @@ The homepage shows up to seven recent public contributions. A letter keeps its /
 Fan Passport includes a browser-local reading list of up to 40 public contribution IDs and shortcuts to saved drafts. The two editors can each save one text-only draft on explicit request. Browser storage does not include selected files, names from identity fields or dates of birth. Text in a draft is accessible to anyone using the browser profile. Submitting the exact saved text removes that draft. Erasing a passport clears its local bookmarks and drafts on that origin.
 
 My Ronaldo Era previews a 1080 × 1920 PNG with up to seven chosen moments. The browser renders the export using the bundled cover illustration and career archive. Run `node tests/personal.cjs` for draft and Story tests against a running local build. The existing experiences test also verifies bookmarks, moderation, removal, country filters and sharing.
+
+
+## The Infinite Seven and The Global Jersey
+
+The live collection uses the same approved wall and data controls as Fan Earth. Live photos use 192px WebP thumbnails behind the public visibility check. Opening a photo loads the original contribution. A viewer keeps a group of 100 on screen, with position cursors for older and newer groups. Typing a numeric position searches across groups. The spotlight shuffles the displayed group every second and continues to the next group when available. Playback pauses outside the viewport and starts paused for reduced motion.
+
+When there are fewer than seven entries, the gallery opens in the labelled crowd preview. Switch to Live collection or use the live list to view real supporters. Preview sizes of 100, 1,000 and 10,000 are client-side illustrations rendered on a canvas. They reuse 64 generated portraits or fictional names and are excluded from public statistics. The generated shirt is a clean background shared by the two modes.
+
+Run `node tests/gallery.cjs` with a local server. The test intercepts API responses in a fresh browser, including a simulated total of 1,000,001 for pagination. No simulated fans are sent to the database. This is a browser test and does not measure backend load capacity.

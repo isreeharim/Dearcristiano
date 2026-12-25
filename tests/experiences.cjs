@@ -65,6 +65,7 @@ const name = "Local test " + Date.now();
     await article.waitFor({ state: "detached" });
     await click(".siteTools .round");
     await click('dialog a[href="/infinite-seven"]');
+    await click(".galleryModes button");
     const mosaic = loc(".seven");
     await mosaic.waitFor();
     const width = (await mosaic.boundingBox()).width;

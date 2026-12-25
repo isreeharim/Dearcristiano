@@ -47,7 +47,7 @@ export const journey: Destination[] = [
     lead: "A photo from the stands. A faded shirt. A celebration in a living room. Together, our pictures form one number.",
     action: "Add your photo",
     heading: "The photo mosaic",
-    note: "Red tiles mark open spaces. Choose a photograph to meet the supporter behind it.",
+    note: "Zoom into the seven and open a print to meet the supporter behind it. Each approved photograph has its own number.",
   },
   {
     name: "My Ronaldo Era",
@@ -77,7 +77,7 @@ export const journey: Destination[] = [
     lead: "For years we wore his name on our backs. Now there’s a place for yours on the seven.",
     action: "Sign the jersey",
     heading: "The world’s signatures",
-    note: "Your display name becomes your signature. Each supporter can sign once and receives a unique position.",
+    note: "One signature per fan. Find your number in your Fan Passport and look it up here to see where you signed.",
   },
   {
     name: "The Final Letter",

@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { randomUUID, createHash, timingSafeEqual } from "node:crypto";
+import sharp from "sharp";
 import { asset, query, remote, remove, supa, upload } from "./store";
 import { countries, kinds, Kind } from "../data";
 const hash = (s: string) => createHash("sha256").update(s).digest("hex");
@@ -116,6 +117,20 @@ async function handle(req: NextRequest) {
   }
   if (!post && mode === "media") {
     const [row] = await query(select + "where t.id=? and " + visible, [id]);
+    if (row?.media === "webp" && get("size") === "tile") {
+      // Public photos only. Keep full-resolution originals out of the grid.
+      const image = await asset(row.id + ".webp", true);
+      const thumb = await sharp(await image.arrayBuffer())
+        .resize(192, 192, { fit: "cover" })
+        .webp({ quality: 82 })
+        .toBuffer();
+      return new Response(new Uint8Array(thumb), {
+        headers: {
+          "Content-Type": "image/webp",
+          "Cache-Control": "private, max-age=60",
+        },
+      });
+    }
     if (row?.media)
       return asset(row.id + "." + row.media, req.headers.has("x-tribute"));
   }

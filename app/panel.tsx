@@ -155,7 +155,7 @@ function Privacy() {
         ],
         [
           "Independent tribute",
-          "Dear Cristiano is an independent, fan-made project with no endorsement by Cristiano Ronaldo, his clubs or the national team. The cover, chapter and experience illustrations are AI-generated. The homepage audio comes from a supplied video. The artwork is separate from the real fan collections.",
+          "Dear Cristiano is an independent, fan-made project with no endorsement by Cristiano Ronaldo, his clubs or the national team. The covers, chapter illustrations, shirt and sample portraits are AI-generated. Crowd previews use repeated illustrative portraits and fictitious names. They never count toward live totals. The homepage audio comes from a supplied video. The artwork is separate from the real fan collections.",
         ],
         [
           "Sources",
@@ -190,7 +190,8 @@ export default function Panel({
     era = view === "My Ronaldo Era",
     readOnly = view === "Read",
     write = view === "Write";
-  const stats = useStats(statsPage || earth);
+  const gallery = kind === "Photo" || kind === "Signature";
+  const stats = useStats(statsPage || earth || gallery);
   const [fan, setFan] = useState<Profile>(),
     [mine, setMine] = useState<Entry[]>([]),
     [rows, setRows] = useState<Entry[]>([]),
@@ -535,6 +536,9 @@ export default function Panel({
                   <Gallery
                     rows={rows}
                     read={show}
+                    total={
+                      kind === "Signature" ? stats?.signatures : stats?.photos
+                    }
                     jersey={kind === "Signature"}
                   />
                 )}
@@ -689,7 +693,7 @@ export default function Panel({
                     )}
                   </>
                 )}
-                {more && (
+                {more && !gallery && (
                   <button
                     className="secondary moreRows"
                     disabled={busy}
