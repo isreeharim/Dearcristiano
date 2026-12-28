@@ -23,7 +23,7 @@ import { api } from "./client";
 const formMeta = {
   Letter: [
     "Write your letter",
-    "Tell him what you remember. The smallest details can bring a whole night back.",
+    "Start with the place you were watching, the people beside you, or the moment you jumped up.",
     "Submit for review",
   ],
   Photo: [
@@ -273,10 +273,7 @@ export function Compose({
             <ArrowLeft size={16} /> All letters
           </Link>
         )}
-        <h1>
-          {title}
-          <span>.</span>
-        </h1>
+        <h1>{title}</h1>
         <p>{lead}</p>
         <div className="deskArt">
           <Photo art={info.art} />

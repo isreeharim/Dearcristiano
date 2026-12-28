@@ -5,13 +5,15 @@ import {
   ChevronDown,
   BookUser,
   Feather,
+  ChevronLeft,
+  ChevronRight,
   Menu,
   X,
   Play,
 } from "lucide-react";
 import { features } from "./data";
 import { useRouter } from "next/navigation";
-import { End, HomeIndex, useStats } from "./site";
+import { Brand, End, HomeIndex, useStats } from "./site";
 import { pathFor } from "./destinations";
 import { GoalCounter, GoalJump, useTally } from "./goal-counter";
 import { SoundButton } from "./sound";
@@ -38,6 +40,8 @@ const languages = {
     "countries",
     "While you were creating history, you were creating our childhood.",
     "From the world to Madeira",
+    "Contributions",
+    "Read the letters",
   ],
   PT: [
     "Início",
@@ -59,6 +63,8 @@ const languages = {
     "países",
     "Enquanto fazias história, criavas a nossa infância.",
     "Do mundo para a Madeira",
+    "Contributos",
+    "Ler as cartas",
   ],
   ES: [
     "Inicio",
@@ -80,12 +86,59 @@ const languages = {
     "países",
     "Mientras hacías historia, creabas nuestra infancia.",
     "Del mundo a Madeira",
+    "Aportes",
+    "Leer las cartas",
   ],
 };
+const frames = [
+  { name: "Portugal · 7", src: "/hero.webp" },
+  { name: "Manchester United", src: "/legacy/early.webp" },
+  { name: "Real Madrid", src: "/legacy/early.webp" },
+  { name: "Portugal · Euro 2016", src: "/legacy/cup.webp" },
+];
+
+function CoverPrints({
+  frame,
+  show,
+}: {
+  frame: number;
+  show: (i: number) => void;
+}) {
+  return (
+    <div className="prints" role="group" aria-label="Cover illustrations">
+      <button
+        aria-label="Previous cover"
+        onClick={() => show((frame + frames.length - 1) % frames.length)}
+      >
+        <ChevronLeft size={19} />
+      </button>
+      {frames.map(({ name, src }, i) => (
+        <button
+          className={"print shot" + i}
+          key={name}
+          aria-label={name}
+          title={name}
+          aria-pressed={frame === i}
+          onClick={() => show(i)}
+        >
+          <span style={{ backgroundImage: "url(" + src + ")" }} />
+        </button>
+      ))}
+      <button
+        aria-label="Next cover"
+        onClick={() => show((frame + 1) % frames.length)}
+      >
+        <ChevronRight size={19} />
+      </button>
+    </div>
+  );
+}
+
 export default function Tribute() {
   const [lang, setLang] = useState<keyof typeof languages>("EN"),
     t = languages[lang];
   const [menu, toggle] = useState("");
+  const [frame, show] = useState(0);
   const stats = useStats();
   const tally = useTally();
   const router = useRouter();
@@ -130,27 +183,28 @@ export default function Tribute() {
     <main onClick={() => toggle("")}>
       <div className="pageProgress" aria-hidden />
       <section className="hero">
-        <div className="art">
+        <div className={"art shot" + frame}>
           <Image
-            src="/hero.webp"
-            alt="Illustration of Cristiano Ronaldo in Portugal’s number 7 shirt under stadium lights"
+            src={frames[frame].src}
+            alt={"Cristiano Ronaldo · " + frames[frame].name}
             fill
-            priority
+            fetchPriority="high"
+            loading="eager"
             unoptimized
           />
         </div>
         <header onClick={(e) => e.stopPropagation()}>
-          <a className="brand" href="/">
-            <img width="36" height="43" src="/icon.svg" alt="" />
-            Dear Cristiano
-          </a>
+          <Brand />
           <nav>
-            <a href="/" className="active">
+            <a href="/" className="active" aria-current="page">
               {t[0]}
             </a>
             {[0, 1, 2].map(nav)}
             <div className="relative">
-              <button onClick={() => toggle(menu === "more" ? "" : "more")}>
+              <button
+                aria-expanded={menu === "more"}
+                onClick={() => toggle(menu === "more" ? "" : "more")}
+              >
                 {t[4]} <ChevronDown size={14} />
               </button>
               {menu === "more" && <aside>{[3, 4, 5, 6, 7].map(nav)}</aside>}
@@ -158,7 +212,10 @@ export default function Tribute() {
           </nav>
           <div className="tools">
             <div className="relative">
-              <button onClick={() => toggle(menu === "lang" ? "" : "lang")}>
+              <button
+                aria-expanded={menu === "lang"}
+                onClick={() => toggle(menu === "lang" ? "" : "lang")}
+              >
                 <Globe size={17} />
                 {lang}
                 <ChevronDown size={13} />
@@ -185,6 +242,7 @@ export default function Tribute() {
             </Link>
             <button
               aria-label="Navigation"
+              aria-expanded={menu === "mobile"}
               className="mobile"
               onClick={() => toggle(menu === "mobile" ? "" : "mobile")}
             >
@@ -196,14 +254,8 @@ export default function Tribute() {
           </div>
         </header>
         <div className="intro">
-          <div className="eyebrow">
-            <i />
-            {t[6]}
-          </div>
           <h1>
-            {t[7]}
-            <br />
-            Cristiano<span>,</span>
+            <em>{t[7]}</em> Cristiano<span>,</span>
           </h1>
           <p>
             {t[8]}
@@ -233,40 +285,46 @@ export default function Tribute() {
               {t[11]}
             </Link>
             <Link href="/legacy" className="secondary">
-              <Play size={15} fill="currentColor" />
+              <span>
+                <Play size={12} fill="currentColor" />
+              </span>
               {t[12]}
             </Link>
           </div>
         </div>
-        <GoalJump lang={lang} goals={tally.score.goals} />
         <div className="base">
-          <Link className="live" href="/statistics">
-            <i />
-            {stats ? (
-              <>
-                <b>{stats.letters.toLocaleString()}</b>{" "}
-                {stats.letters === 1
-                  ? lang === "EN"
-                    ? "letter"
-                    : "carta"
-                  : t[15]}
-                <em />
-                <b>{stats.countries}</b>{" "}
-                {stats.countries === 1
-                  ? lang === "EN"
-                    ? "country"
-                    : "país"
-                  : t[16]}
-              </>
-            ) : (
-              "Global statistics"
-            )}
-          </Link>
-          <SoundButton label={t[14]} />
+          <div className="listening">
+            <SoundButton label={t[14]} />
+            <GoalJump lang={lang} goals={tally.score.goals} />
+          </div>
+          <a className="descend" href="#world" aria-label={t[13]}>
+            <svg
+              width="19"
+              height="38"
+              viewBox="0 0 19 38"
+              fill="none"
+              aria-hidden
+            >
+              <path
+                d="M9.5 1v34m-7-8 7 8 7-8"
+                stroke="currentColor"
+                strokeWidth="1.4"
+              />
+            </svg>
+          </a>
+          <CoverPrints frame={frame} show={show} />
         </div>
       </section>
-      <GoalCounter lang={lang} {...tally} />
-      <HomeIndex stats={stats} quote={t[17]} from={t[18]} />
+      <HomeIndex
+        stats={stats}
+        quote={t[17]}
+        from={t[18]}
+        label={t[6]}
+        labels={[t[19], t[16], t[15]]}
+        read={t[20]}
+      >
+        <GoalCounter lang={lang} {...tally} />
+      </HomeIndex>
       <End />
     </main>
   );

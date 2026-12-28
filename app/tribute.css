@@ -140,98 +140,7 @@ button:disabled {
 .art9 {
   background-size: cover;
 }
-#world.homeIndex {
-  padding: 0;
-  width: min(89%, 1460px);
-  max-width: none;
-  text-align: left;
-}
-.dedication {
-  padding: clamp(84px, 11vw, 170px) 0;
-  text-align: center;
-}
-.dedication .eyebrow {
-  justify-content: center;
-}
-.dedication .eyebrow i {
-  display: none;
-}
-.dedication h2 {
-  line-height: 1.13;
-  max-width: 16em;
-  margin: 28px auto;
-  text-wrap: balance;
-}
-.dedication .hand {
-  rotate: -3deg;
-  color: var(--gold);
-}
-.bookHead {
-  border-top: var(--line);
-  padding: 44px 0 26px;
-}
-.bookHead h3 {
-  font-size: clamp(36px, 4.3vw, 75px);
-}
-.bookHead h3 span,
-.contentIntro h2 span,
-.experience h1 span {
-  color: var(--red);
-}
-.tileGrid {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 16px;
-}
-.experienceTile {
-  position: relative;
-  isolation: isolate;
-  align-items: end;
-  aspect-ratio: 1.19;
-  overflow: hidden;
-  border-radius: 5px;
-  container-type: inline-size;
-}
-.experienceTile .sceneArt {
-  inset: 0 auto 0 50%;
-  height: 100%;
-  aspect-ratio: 1.5;
-  transform: translateX(-50%);
-  transition:
-    transform 0.65s,
-    filter 0.5s;
-  z-index: -2;
-}
-.experienceTile:hover .sceneArt {
-  transform: translateX(-50%) scale(1.06);
-  filter: brightness(1.15);
-}
-.experienceTile:after {
-  position: absolute;
-  content: "";
-  inset: 0;
-  border: var(--line);
-  border-radius: inherit;
-  background:
-    linear-gradient(transparent 33%, #0005 50%, #000e),
-    linear-gradient(140deg, #0009, transparent 25%);
-  z-index: -1;
-}
-.tileName {
-  width: 100%;
-  display: flex;
-  justify-content: space-between;
-  align-items: end;
-  padding: 6cqw;
-  font: 400 8.8cqw/1.1 var(--display);
-  text-transform: uppercase;
-}
-.tileName svg {
-  flex-shrink: 0;
-}
-.tileName small,
 .kicker,
-.indexNo,
 .passTicket small,
 .totals span {
   font:
@@ -240,30 +149,6 @@ button:disabled {
   text-transform: uppercase;
   letter-spacing: 0.17em;
   color: var(--gold);
-}
-.tileName small {
-  margin-bottom: 8px;
-  font-size: clamp(9px, 2.4cqw, 13px);
-}
-.indexNo {
-  position: absolute;
-  left: 6cqw;
-  top: 6cqw;
-  color: #fff;
-  font-size: 13px;
-}
-.homeNumbers {
-  margin: 85px auto;
-  padding: 46px 0;
-  border-block: var(--line);
-}
-.homeNumbers > div:first-child > a {
-  font: 400 clamp(30px, 3vw, 50px) var(--display);
-  text-transform: uppercase;
-  margin-top: 16px;
-}
-.homeNumbers .totals {
-  width: 55%;
 }
 .totals {
   display: grid;
@@ -288,16 +173,6 @@ button:disabled {
   align-items: center;
   justify-content: space-between;
 }
-.compactTotals a {
-  padding: 0 0 0 30px;
-  background: #080808;
-}
-.compactTotals strong {
-  font-size: 44px;
-}
-.compactTotals svg {
-  display: none;
-}
 .experience {
   isolation: isolate;
   min-height: 100svh;
@@ -314,7 +189,6 @@ button:disabled {
   overflow: hidden;
 }
 .featureCover {
-  min-height: max(600px, 72svh);
   display: flex;
   align-items: center;
   padding: 128px var(--edge) 80px;
@@ -371,17 +245,6 @@ button:disabled {
 .page-fan-earth h1,
 .page-statistics h1 {
   max-width: none;
-}
-.page-infinite-seven .bleed .art2 {
-  height: min(100%, 48vw);
-  left: 73%;
-  mask-image: linear-gradient(
-    90deg,
-    transparent,
-    #000 30%,
-    #000 80%,
-    transparent
-  );
 }
 .experience p {
   line-height: 1.7;
@@ -1088,9 +951,6 @@ button:disabled {
   border: none;
 }
 @media (max-width: 1050px) {
-  .featureCover {
-    min-height: 545px;
-  }
   .bleed .sceneArt {
     left: 75%;
     height: max(90%, 44vw);
@@ -1112,9 +972,6 @@ button:disabled {
   }
   .totals span {
     font-size: 9px;
-  }
-  .tileGrid {
-    gap: 10px;
   }
   .reviewList {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -1142,48 +999,16 @@ button:disabled {
   .siteTools {
     gap: 16px;
   }
-  .tileGrid,
   .fanCards {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  .tileGrid .experienceTile:last-child {
-    grid-column: 1/-1;
-    aspect-ratio: 2.4;
-  }
-  .tileGrid .experienceTile:last-child .sceneArt {
-    width: 100%;
-    height: auto;
-    top: 50%;
-    bottom: auto;
-    transform: translate(-50%, -50%);
-  }
-  .tileGrid .experienceTile:last-child .tileName {
-    font-size: 5cqw;
-    padding: 4cqw;
-  }
-  .tileGrid .experienceTile:last-child .indexNo {
-    left: 4cqw;
-    top: 4cqw;
-  }
-  .homeNumbers,
   .contentIntro,
   .historyList > .lineup {
     flex-direction: column;
     align-items: start;
   }
-  .homeNumbers .totals,
   .contentIntro p {
     width: 100%;
-  }
-  .homeNumbers {
-    margin: 52px auto;
-    gap: 34px;
-  }
-  .homeNumbers .totals a:first-child {
-    padding-left: 0;
-  }
-  .homeNumbers .totals strong {
-    font-size: 32px;
   }
   .steps,
   .duo,
@@ -1283,9 +1108,7 @@ button:disabled {
       #080808a8
     );
   }
-  .featureCover .art0 {
-    margin-left: -10%;
-  }
+
   .featureCover h1 {
     font-size: clamp(55px, 14.5vw, 90px);
     margin: 14px 0;
@@ -1329,39 +1152,9 @@ button:disabled {
   .nextPage .eyebrow {
     font-size: 8px;
   }
-  .dedication h2 {
-    font-size: clamp(31px, 8.2vw, 53px);
-  }
-  .bookHead {
-    padding-top: 29px;
-  }
-  .bookHead h3 {
-    font-size: clamp(25px, 7.2vw, 42px);
-  }
-  .bookHead .eyebrow {
-    font-size: 8px;
-  }
-  .tileGrid,
   .fanCards,
   .reviewList {
     grid-template-columns: minmax(0, 1fr);
-  }
-  .experienceTile,
-  .tileGrid .experienceTile:last-child {
-    aspect-ratio: 1.5;
-  }
-  .tileGrid .experienceTile:last-child .tileName,
-  .tileName {
-    font-size: 9.5cqw;
-    padding: 6cqw;
-  }
-  .tileGrid .experienceTile:last-child .indexNo {
-    top: 6cqw;
-    left: 6cqw;
-  }
-  .homeNumbers .totals span {
-    letter-spacing: 0.05em;
-    font-size: 9px;
   }
   .collection {
     padding: 12px 0 52px;
@@ -1503,8 +1296,6 @@ button:disabled {
     }
   }
   @supports (animation-timeline: view()) {
-    .dedication,
-    .experienceTile,
     .contentIntro,
     .nextPage > span,
     .steps > div,

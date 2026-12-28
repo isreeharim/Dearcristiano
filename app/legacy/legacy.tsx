@@ -129,11 +129,11 @@ export default function Legacy() {
             Cristiano Ronaldo
           </div>
           <h1>
-            The Legacy<span>.</span>
+            The <em>Legacy</em>
           </h1>
           <p>
-            Before the world knew his name, there was a boy in Madeira who just
-            wanted to play.
+            From a boy playing in Funchal to the captain who lifted Portugal’s
+            first European trophy.
           </p>
           <div className="begin">
             <button className="primary" onClick={() => story(0)}>

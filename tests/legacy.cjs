@@ -20,6 +20,18 @@ const { chromium } = require("playwright-core"),
         click = (a) => loc(a).first().click();
       await p.goto(process.env.BASE || "http://localhost:3000");
       await p.waitForTimeout(900);
+      for (const index of [1, 2, 3, 0]) {
+        const cover = loc(".print").nth(index);
+        await cover.click();
+        assert.equal(await cover.getAttribute("aria-pressed"), "true");
+        const image = loc(".hero .art img");
+        await image.evaluate((el) => el.decode());
+        assert(
+          (await image.getAttribute("alt")).includes(
+            await cover.getAttribute("aria-label"),
+          ),
+        );
+      }
       await click("button.sound");
       await p.waitForFunction(() => !document.querySelector("audio").paused);
       await click(".actions .secondary");

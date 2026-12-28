@@ -109,7 +109,6 @@ export function GoalJump({ lang, goals }: { lang: Language; goals: number }) {
   const t = copy[lang];
   return (
     <a href="#goals" className="goalJump">
-      <span aria-hidden="true" />
       <strong>
         {goals.toLocaleString(t.format)}{" "}
         <b>/ {target.toLocaleString(t.format)}</b>

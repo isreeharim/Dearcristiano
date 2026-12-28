@@ -30,6 +30,24 @@ export function useStats(enabled = true) {
   return stats;
 }
 export function Photo({ art }: { art: number }) {
+  if (art === 0)
+    return (
+      <span aria-hidden className="sceneArt art0">
+        <span className="noteSheet">
+          Dear Cristiano,
+          <br />
+          You gave us a lifetime of memories.
+          <br />
+          Now it’s our turn to give you something back.
+          <br />
+          <br />
+          With love,
+          <br />
+          The World.
+        </span>
+        <span className="notePicture" />
+      </span>
+    );
   return (
     <span
       aria-hidden
@@ -145,40 +163,63 @@ export function SiteBar({ active }: { active: string }) {
   );
 }
 export const number = (i: number) => String(i + 1).padStart(2, "0");
-export function FeatureTile({ index }: { index: number }) {
-  const item = journey[index];
+function Contents() {
+  const [selected, preview] = useState(0);
+  const item = journey[selected];
   return (
-    <Link href={"/" + item.slug} className="experienceTile">
-      <Photo art={item.art} />
-      <span className="indexNo">{number(index)}</span>
-      <span className="tileName">
-        <span>
-          <small>{item.label}</small>
-          {item.name}
-        </span>
-        <ArrowUpRight size={23} />
-      </span>
-    </Link>
+    <section className="contentsBook" aria-label="Explore the tribute">
+      <div className="bookHead">
+        <h3>
+          Inside the <em>tribute</em>
+        </h3>
+        <Link href="/write" className="textLink">
+          Write Your Letter <Feather size={17} />
+        </Link>
+      </div>
+      <div className="indexSpread">
+        <div className="indexPicture">
+          <Link href={"/" + item.slug} aria-label={item.name}>
+            <Photo art={item.art} />
+          </Link>
+          <p>{item.lead}</p>
+        </div>
+        <div className="tileGrid">
+          {journey.slice(0, 9).map((d, i) => (
+            <Link
+              key={d.slug}
+              href={"/" + d.slug}
+              onFocus={() => preview(i)}
+              onMouseEnter={() => preview(i)}
+              className={i === selected ? "selected" : ""}
+            >
+              <small>{number(i)}</small>
+              {d.name}
+              <ArrowUpRight size={21} />
+            </Link>
+          ))}
+        </div>
+      </div>
+    </section>
   );
 }
 export function Totals({
   stats,
-  compact = false,
+  labels,
 }: {
   stats?: Stats;
-  compact?: boolean;
+  labels?: string[];
 }) {
   const counters: [keyof Stats, string, string][] = [
-    ["total", "Contributions", "statistics"],
-    ["countries", "Countries", "fan-earth"],
-    ["letters", "Letters", "letters"],
+    ["total", labels?.[0] ?? "Contributions", "statistics"],
+    ["countries", labels?.[1] ?? "Countries", "fan-earth"],
+    ["letters", labels?.[2] ?? "Letters", "letters"],
     ["photos", "Photographs", "infinite-seven"],
     ["videos", "Videos", "seven-seconds"],
     ["signatures", "Signatures", "global-jersey"],
   ];
   return (
-    <div className={"totals" + (compact ? " compactTotals" : "")}>
-      {counters.slice(0, compact ? 3 : 6).map(([key, name, slug]) => (
+    <div className={"totals" + (labels ? " compactTotals" : "")}>
+      {counters.slice(0, labels ? 3 : 6).map(([key, name, slug]) => (
         <Link key={key} href={"/" + slug}>
           <strong>{stats ? stats[key].toLocaleString() : "—"}</strong>
           <span>
@@ -193,46 +234,49 @@ export function HomeIndex({
   stats,
   quote,
   from,
+  label,
+  read,
+  labels,
+  children,
 }: {
   stats?: Stats;
   quote: string;
   from: string;
+  label: string;
+  read: string;
+  labels: string[];
+  children: React.ReactNode;
 }) {
   return (
-    <section id="world" className="homeIndex">
-      <div className="dedication">
-        <span className="eyebrow">
-          <i />
-          {from}
-        </span>
-        <h2>“{quote}”</h2>
-        <div className="hand">With love, The World.</div>
-      </div>
-      <FanSpotlight />
-      <div className="bookHead">
-        <h3>
-          Explore the tribute<span>.</span>
-        </h3>
-        <span className="eyebrow">01 — 09</span>
-      </div>
-      <div className="tileGrid">
-        {journey.slice(0, 9).map((d, i) => (
-          <FeatureTile key={d.slug} index={i} />
-        ))}
-      </div>
-      <div className="homeNumbers">
-        <div>
-          <div className="eyebrow">
-            <i />
-            Live statistics
+    <div id="world" className="homeIndex">
+      <section className="dispatch">
+        <div className="dedication">
+          <div>
+            <span className="eyebrow">{from}</span>
+            <h2>“{quote}”</h2>
+            <Link href="/letters">
+              {read} <ArrowRight size={19} />
+            </Link>
           </div>
-          <Link href="/statistics">
-            The global tribute <ArrowRight size={22} />
-          </Link>
+          <figure aria-hidden="true">
+            <div />
+            <figcaption>Madeira, Portugal</figcaption>
+            <img width="200" height="109" src="/postmark.svg" alt="" />
+          </figure>
         </div>
-        <Totals stats={stats} compact />
-      </div>
-    </section>
+        <div className="homeNumbers">
+          <Link href="/statistics">
+            <i />
+            {label}
+            <ArrowUpRight size={15} />
+          </Link>
+          <Totals stats={stats} labels={labels} />
+        </div>
+      </section>
+      <FanSpotlight />
+      {children}
+      <Contents />
+    </div>
   );
 }
 export function NextPage({ item }: { item: Destination }) {

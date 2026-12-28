@@ -112,7 +112,7 @@ function SevenTips() {
           <i />
           Before you record
         </div>
-        <h3>One breath. Seven seconds.</h3>
+        <h3>Recording your message</h3>
         <p>
           Find a quiet place, face the light and record a short message in your
           own language. Save it as a seven-second H.264 MP4 under 4 MB.
@@ -159,7 +159,7 @@ function Privacy() {
         ],
         [
           "Sources",
-          "The map uses Natural Earth via World Atlas and Gavin Rehkemper’s country centroids. Visit The Legacy for career references. Typography uses Anton, Manrope and Oooh Baby.",
+          "The map uses Natural Earth via World Atlas and Gavin Rehkemper’s country centroids. Visit The Legacy for career references. Typography includes Instrument Serif, Newsreader, Manrope, Oooh Baby, Caveat and Anton.",
         ],
       ].map(([title, copy]) => (
         <div key={title}>
@@ -191,6 +191,7 @@ export default function Panel({
     readOnly = view === "Read",
     write = view === "Write";
   const gallery = kind === "Photo" || kind === "Signature";
+  const direct = gallery || passport || earth || statsPage || era;
   const stats = useStats(statsPage || earth || gallery);
   const [fan, setFan] = useState<Profile>(),
     [mine, setMine] = useState<Entry[]>([]),
@@ -451,40 +452,25 @@ export default function Panel({
       ) : null}
       {showCollection && (
         <div hidden={!!detail || composing}>
-          <section className="featureCover">
-            <div className="bleed">
-              <Photo art={item.art} />
-            </div>
-            <div className="coverText">
-              <div className="eyebrow">
-                <i />
-                {item.label}
+          <section className={direct ? "toolIntro" : "featureCover"}>
+            {!direct && (
+              <div className="bleed">
+                <Photo art={item.art} />
               </div>
-              <h1>
-                {item.name}
-                <span>.</span>
-              </h1>
+            )}
+            <div className="coverText">
+              <h1>{item.name}</h1>
               <p>
                 {release
                   ? "The time capsule has opened. Read what supporters saved for this day."
-                  : item.lead}
+                  : direct
+                    ? item.note
+                    : item.lead}
               </p>
+            </div>
+            {!passport && !statsPage && (
               <div className="coverActions">
-                {primary}
-                {kind && !release && (
-                  <a href="#collection">
-                    {
-                      {
-                        Letter: "Read letters",
-                        Photo: "View mosaic",
-                        Video: "Watch messages",
-                        Signature: "View jersey",
-                        Capsule: "How it works",
-                      }[kind]
-                    }{" "}
-                    <ArrowDown size={16} />
-                  </a>
-                )}
+                {kind && primary}
                 {earth && (
                   <Link href="/statistics">
                     Live statistics <ArrowUpRight size={17} />
@@ -495,31 +481,40 @@ export default function Panel({
                     The Legacy <ArrowUpRight size={17} />
                   </Link>
                 )}
+                {!direct && !release && (
+                  <a href="#collection">
+                    {kind === "Letter"
+                      ? "Read letters"
+                      : kind === "Video"
+                        ? "Watch messages"
+                        : "How it works"}
+                    <ArrowDown size={16} />
+                  </a>
+                )}
               </div>
-            </div>
+            )}
           </section>
           <section id="collection" className="collection">
-            <div className="contentIntro">
-              <div>
-                <small className="eyebrow">
-                  <i />
-                  {release ? "Capsule open" : item.name}
-                </small>
-                <h2>
-                  {release ? "Letters for the last day" : item.heading}
-                  <span>.</span>
-                </h2>
+            {direct ? (
+              <h2 className="sr-only">{item.heading}</h2>
+            ) : (
+              <div className="contentIntro">
+                <h2>{release ? "Letters for the last day" : item.heading}</h2>
+                {release ? (
+                  <a className="textLink" href={release}>
+                    Official announcement ↗
+                  </a>
+                ) : (
+                  <p>{item.note}</p>
+                )}
               </div>
-              {release ? (
-                <a className="textLink" href={release}>
-                  Official announcement ↗
-                </a>
-              ) : (
-                <p>{item.note}</p>
-              )}
-            </div>
+            )}
             {retryNote}
-            {busy && !loaded && <small role="status">Loading…</small>}
+            {busy && !loaded && (
+              <small className="awaitCollection" role="status">
+                Loading…
+              </small>
+            )}
             {loaded && (
               <>
                 {passport && (
@@ -666,8 +661,10 @@ export default function Panel({
                             {term || region || filter
                               ? "No matching memories"
                               : kind === "Video"
-                                ? "The first voice could be yours."
-                                : "The first page is waiting."}
+                                ? "No public videos yet."
+                                : earth
+                                  ? "No public memories yet."
+                                  : "No public letters yet."}
                           </h4>
                           <p>
                             {term || region || filter
@@ -686,7 +683,7 @@ export default function Panel({
                               Clear filters
                             </button>
                           ) : (
-                            !release && primary
+                            !release && !earth && primary
                           )}
                         </div>
                       )

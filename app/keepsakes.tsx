@@ -336,9 +336,9 @@ export function FanSpotlight() {
           From the fans
         </div>
         <h3>
-          In their own words<span>.</span>
+          In their own <em>words</em>
         </h3>
-        <p>Meet the people behind the letters, photographs and signatures.</p>
+        <p>The latest memories shared by supporters around the world.</p>
         <Link href="/fan-earth" className="textLink">
           Explore Fan Earth <ArrowRight size={17} />
         </Link>
