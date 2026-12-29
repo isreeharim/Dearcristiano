@@ -167,6 +167,24 @@ function Privacy() {
           <p>{copy}</p>
         </div>
       ))}
+      <div id="postcards">
+        <h3>Postcard films</h3>
+        <p>
+          Paris, One Minute Before Midnight (paris_new_year.py), The Eye
+          (flower_eye.py), The Infinite Lily (infinite_lily.py) and The Heart
+          (flower_heart.py) were rendered from four Python scripts. We adapted
+          the fireworks for Portugal’s Euro 2016 win. The original files give no
+          author name. The artwork is licensed under{" "}
+          <a
+            className="textLink"
+            href="https://creativecommons.org/licenses/by-nc/4.0/"
+          >
+            CC BY-NC 4.0
+          </a>
+          . Credit the source when sharing and use it only for noncommercial
+          purposes. Postcard notes and exports are processed on your device.
+        </p>
+      </div>
       <Link className="primary" href="/fan-passport">
         Manage my data <ArrowRight size={17} />
       </Link>

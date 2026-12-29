@@ -174,6 +174,11 @@ export default function Tribute() {
       );
     return () => window.removeEventListener("keydown", key);
   }, []);
+  const postcards = (
+    <Link href="/postcards" onClick={() => toggle("")}>
+      {{ EN: "Postcards", PT: "Postais", ES: "Postales" }[lang]}
+    </Link>
+  );
   const nav = (i: number) => (
     <Link key={i} href={pathFor(features[i])} onClick={() => toggle("")}>
       {i < 3 ? t[i + 1] : features[i]}
@@ -200,6 +205,7 @@ export default function Tribute() {
               {t[0]}
             </a>
             {[0, 1, 2].map(nav)}
+            {postcards}
             <div className="relative">
               <button
                 aria-expanded={menu === "more"}
@@ -249,7 +255,10 @@ export default function Tribute() {
               {menu === "mobile" ? <X /> : <Menu />}
             </button>
             {menu === "mobile" && (
-              <aside>{features.map((_, i) => nav(i))}</aside>
+              <aside>
+                {postcards}
+                {features.map((_, i) => nav(i))}
+              </aside>
             )}
           </div>
         </header>

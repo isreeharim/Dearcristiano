@@ -17,6 +17,7 @@ import {
   Search,
   Trophy,
 } from "lucide-react";
+import { scenes } from "../postcards/scenes";
 import { chapters, honours } from "./chapters";
 import { events } from "./events";
 import sources from "./sources.json";
@@ -72,6 +73,7 @@ export default function Legacy() {
   const row = useRef<HTMLDivElement>(null);
   const selected = chapters[current],
     highlight = events.find((e) => e[0] === selected.date)!;
+  const scene = scenes.find((s) => s.date === highlight[0]);
   const matches = events.filter(
     ([d, t, s, i]) =>
       (!team || team === String(i)) &&
@@ -263,6 +265,14 @@ export default function Legacy() {
             <h3>{highlight[1]}</h3>
             <p>{highlight[2]}</p>
             {write(highlight[0])}
+            {scene && (
+              <Link
+                className="ink postcardLink"
+                href={"/postcards#" + scene.id}
+              >
+                Make a postcard <ArrowUpRight size={16} />
+              </Link>
+            )}
           </div>
           <button
             className="secondary"

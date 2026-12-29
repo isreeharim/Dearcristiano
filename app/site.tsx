@@ -148,6 +148,14 @@ export function SiteBar({ active }: { active: string }) {
                 <ArrowUpRight size={18} />
               </Link>
             ))}
+            <Link
+              href="/postcards"
+              aria-current={active === "Postcards" ? "page" : undefined}
+              onClick={() => menu.current?.close()}
+            >
+              <span>{number(journey.length)}</span>Postcards{" "}
+              <ArrowUpRight size={18} />
+            </Link>
           </div>
           <Link
             className="primary"

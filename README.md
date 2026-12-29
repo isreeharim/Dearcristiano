@@ -70,3 +70,11 @@ The live collection uses the same approved wall and data controls as Fan Earth. 
 When there are fewer than seven entries, the gallery opens in the labelled crowd preview. Switch to Live collection or use the live list to view real supporters. Preview sizes of 100, 1,000 and 10,000 are client-side illustrations rendered on a canvas. They reuse 64 generated portraits or fictional names and are excluded from public statistics. The generated shirt is a clean background shared by the two modes.
 
 Run `node tests/gallery.cjs` with a local server. The test intercepts API responses in a fresh browser, including a simulated total of 1,000,001 for pagination. No simulated fans are sent to the database. This is a browser test and does not measure backend load capacity.
+
+## Postcards in Light
+
+The four films at `/postcards` are 10-second silent H.264 renders. The browser plays one at a time. Fans can select a frame and export a 1080 × 1620 PNG. Notes live in component state for the current visit. The link to the letter form carries the historical event date only. A WebP cover remains usable when a film cannot play. Reduced motion and data saving suppress automatic playback.
+
+The artwork in `public/postcards/` is adapted from the supplied `paris_new_year.py`, `flower_eye.py`, `infinite_lily.py` and `flower_heart.py` under [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/). No creator name is given in the source files. The Paris fireworks spell “Obrigado” for Portugal’s 2016 victory. Keep the credits and noncommercial restriction with these assets. The deployed application needs no Python, compiler or graphics server.
+
+Run `node tests/postcards.cjs` against a running local server, optionally setting `BASE` and `CHROMIUM_PATH`.
