@@ -1,0 +1,30 @@
+name: Verify Dear Cristiano
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    env:
+      LOCAL_DATA_DIR: scratch/verify
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm audit --omit=dev --audit-level=high
+      - run: |
+          mkdir -p scratch
+          echo "ADMIN_SECRET=$(openssl rand -hex 32)" > .env.local
+          npx playwright-core install --with-deps chromium
+          echo "CHROMIUM_PATH=$(node -p 'require("playwright-core").chromium.executablePath()')" >> "$GITHUB_ENV"
+      - run: npm run build
+      - run: |
+          npm start -- -H 127.0.0.1 > scratch/server.log 2>&1 &
+          curl --retry 20 --retry-connrefused --retry-delay 1 -fsS 'http://localhost:3000/api?mode=stats'
+          npm run verify
