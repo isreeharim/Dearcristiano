@@ -11,19 +11,31 @@ export function useStats(enabled = true) {
   useEffect(() => {
     if (!enabled) return;
     const controller = new AbortController();
+    let running = false;
     async function load() {
+      if (document.hidden || running) return;
+      running = true;
       try {
-        const r = await fetch("/api?mode=stats", { signal: controller.signal });
+        const r = await fetch("/api?mode=stats", {
+          signal: AbortSignal.any([
+            controller.signal,
+            AbortSignal.timeout(10000),
+          ]),
+        });
         if (r.ok) set(await r.json());
         else set(undefined);
       } catch {
         if (!controller.signal.aborted) set(undefined);
+      } finally {
+        running = false;
       }
     }
     load();
+    document.addEventListener("visibilitychange", load);
     const timer = setInterval(load, 20000);
     return () => {
       controller.abort();
+      document.removeEventListener("visibilitychange", load);
       clearInterval(timer);
     };
   }, [enabled]);
@@ -92,6 +104,9 @@ export function SiteBar({ active }: { active: string }) {
     ));
   return (
     <div className="siteBar">
+      <a className="skip" href="#mainContent">
+        Skip navigation
+      </a>
       <Brand />
       <div className="shortcuts">
         {jumps ||
@@ -167,6 +182,11 @@ export function SiteBar({ active }: { active: string }) {
           </Link>
         </div>
       </dialog>
+      <span
+        id="mainContent"
+        tabIndex={-1}
+        style={{ position: "absolute", bottom: 0 }}
+      />
     </div>
   );
 }

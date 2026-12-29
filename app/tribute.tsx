@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 import { features } from "./data";
 import { useRouter } from "next/navigation";
+import { Tickets } from "./tickets";
 import { Brand, End, HomeIndex, useStats } from "./site";
 import { pathFor } from "./destinations";
 import { GoalCounter, GoalJump, useTally } from "./goal-counter";
@@ -143,6 +144,12 @@ export default function Tribute() {
   const tally = useTally();
   const router = useRouter();
   useEffect(() => {
+    try {
+      const pref = localStorage.getItem("dc:language");
+      if (pref === "EN" || pref === "PT" || pref === "ES") setLang(pref);
+    } catch {}
+  }, []);
+  useEffect(() => {
     document.documentElement.lang = lang.toLowerCase();
     return () => {
       document.documentElement.lang = "en";
@@ -186,6 +193,9 @@ export default function Tribute() {
   );
   return (
     <main onClick={() => toggle("")}>
+      <a className="skip" href="#opening">
+        Skip navigation
+      </a>
       <div className="pageProgress" aria-hidden />
       <section className="hero">
         <div className={"art shot" + frame}>
@@ -213,7 +223,18 @@ export default function Tribute() {
               >
                 {t[4]} <ChevronDown size={14} />
               </button>
-              {menu === "more" && <aside>{[3, 4, 5, 6, 7].map(nav)}</aside>}
+              {menu === "more" && (
+                <aside>
+                  <a href="#tickets" onClick={() => toggle("")}>
+                    {
+                      { EN: "Match tickets", PT: "Bilhetes", ES: "Entradas" }[
+                        lang
+                      ]
+                    }
+                  </a>
+                  {[3, 4, 5, 6, 7].map(nav)}
+                </aside>
+              )}
             </div>
           </nav>
           <div className="tools">
@@ -233,6 +254,9 @@ export default function Tribute() {
                       key={l}
                       onClick={() => {
                         setLang(l as keyof typeof languages);
+                        try {
+                          localStorage.setItem("dc:language", l);
+                        } catch {}
                         toggle("");
                       }}
                     >
@@ -257,12 +281,19 @@ export default function Tribute() {
             {menu === "mobile" && (
               <aside>
                 {postcards}
+                <a href="#tickets" onClick={() => toggle("")}>
+                  {
+                    { EN: "Match tickets", PT: "Bilhetes", ES: "Entradas" }[
+                      lang
+                    ]
+                  }
+                </a>
                 {features.map((_, i) => nav(i))}
               </aside>
             )}
           </div>
         </header>
-        <div className="intro">
+        <div className="intro" id="opening" tabIndex={-1}>
           <h1>
             <em>{t[7]}</em> Cristiano<span>,</span>
           </h1>
@@ -333,6 +364,7 @@ export default function Tribute() {
         read={t[20]}
       >
         <GoalCounter lang={lang} {...tally} />
+        <Tickets lang={lang} />
       </HomeIndex>
       <End />
     </main>

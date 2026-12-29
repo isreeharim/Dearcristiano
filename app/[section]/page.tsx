@@ -20,7 +20,10 @@ export async function generateMetadata(props: Props) {
   return {
     title: (page.action ? page.name : page.heading) + " | Dear Cristiano",
     description: page.lead,
-    robots: page.name === "Admin" ? { index: false, follow: false } : undefined,
+    alternates: { canonical: "/" + page.slug },
+    ...(["Admin", "Fan Passport"].includes(page.name)
+      ? { robots: { index: false, follow: false } }
+      : {}),
   };
 }
 export default async function Page(props: Props) {

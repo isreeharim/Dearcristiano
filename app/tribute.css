@@ -1676,3 +1676,29 @@ button:disabled {
 .spotCard img {
   object-position: 75% center;
 }
+.recovery {
+  margin: 32px 0;
+  border-block: 1px solid #ffffff30;
+  padding: 20px 0;
+}
+.recovery summary {
+  cursor: pointer;
+  font-size: 17px;
+  color: var(--gold);
+}
+.recovery p {
+  font-size: 15px;
+  max-width: 58ch;
+  margin: 16px 0;
+}
+.recovery form,
+.keyForm {
+  display: grid;
+  gap: 16px;
+  max-width: 540px;
+  justify-items: start;
+}
+.recovery label,
+.keyForm label {
+  width: 100%;
+}

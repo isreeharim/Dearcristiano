@@ -139,11 +139,11 @@ function Privacy() {
         ],
         [
           "Your location",
-          "Only the country you select appears on Fan Earth. We don’t need your device location. Your birth date stays on your device. Uploaded photos are re-encoded, but videos can include metadata. Remove identifying information before sharing.",
+          "Only the country you select appears on Fan Earth. We don’t need your device location. Your birth date stays on your device. We re-encode photos and videos and discard original file metadata. Check the picture and audio for identifying information before sharing.",
         ],
         [
           "Your control",
-          "You can delete any contribution or erase your entire passport on the browser you used to join. Clearing site data or switching devices can remove your access. Signed media links expire after two minutes. We cannot recall downloaded copies.",
+          "You can delete any contribution or erase your entire passport on the browser you used to join. In cookie mode you can save a private recovery code from Fan Passport. It grants full access for one year. Deleting the passport invalidates the code. Without it, clearing site data or switching devices can remove your access. Signed media links expire after two minutes. We cannot recall downloaded copies.",
         ],
         [
           "Drafts and saved memories",
@@ -208,6 +208,19 @@ export default function Panel({
     era = view === "My Ronaldo Era",
     readOnly = view === "Read",
     write = view === "Write";
+  const [useMap, showMap] = useState(false);
+  useEffect(() => {
+    if (!earth) return;
+    const connection = (
+      navigator as Navigator & {
+        connection?: { saveData?: boolean; effectiveType?: string };
+      }
+    ).connection;
+    showMap(
+      !connection?.saveData &&
+        !["slow-2g", "2g"].includes(connection?.effectiveType || ""),
+    );
+  }, [earth]);
   const gallery = kind === "Photo" || kind === "Signature";
   const direct = gallery || passport || earth || statsPage || era;
   const stats = useStats(statsPage || earth || gallery);
@@ -347,8 +360,15 @@ export default function Panel({
   }, [earth]);
   useEffect(() => {
     if (!statsPage) return;
-    const timer = setInterval(() => retry((a) => a + 1), 20000);
-    return () => clearInterval(timer);
+    const refresh = () => {
+      if (!document.hidden) retry((a) => a + 1);
+    };
+    const timer = setInterval(refresh, 20000);
+    document.addEventListener("visibilitychange", refresh);
+    return () => {
+      clearInterval(timer);
+      document.removeEventListener("visibilitychange", refresh);
+    };
   }, [statsPage]);
   function select(code: string) {
     if (earth) {
@@ -594,11 +614,32 @@ export default function Panel({
                 )}
                 {earth && (
                   <div className="mapStage">
-                    <Globe
-                      marks={Object.keys(totals)}
-                      choose={select}
-                      region={region}
-                    />
+                    {useMap ? (
+                      <Globe
+                        marks={Object.keys(totals)}
+                        choose={select}
+                        region={region}
+                      />
+                    ) : (
+                      <div className="earthLite">
+                        <h3>Fans by country</h3>
+                        {Object.entries(totals)
+                          .slice(0, 7)
+                          .map(([code, total]) => (
+                            <button
+                              key={code}
+                              aria-pressed={region === code}
+                              onClick={() => select(code)}
+                            >
+                              {country(code)}
+                              <b>{total.toLocaleString()}</b>
+                            </button>
+                          ))}
+                        {!Object.keys(totals).length && (
+                          <p>Countries appear as memories are approved.</p>
+                        )}
+                      </div>
+                    )}
                     <div className="mapCopy">
                       <div className="eyebrow">Viewing</div>
                       <h3>{country(region) || "The world"}</h3>
@@ -616,6 +657,9 @@ export default function Panel({
                         totals={totals}
                       />
                       <small>Locations use the country each fan selects.</small>
+                      <button className="chip" onClick={() => showMap(!useMap)}>
+                        {useMap ? "Use lightweight view" : "Load 3D globe"}
+                      </button>
                       <Link className="textLink" href="/write">
                         Add your story <ArrowUpRight size={16} />
                       </Link>

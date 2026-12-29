@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { LockKeyhole, ShieldCheck } from "lucide-react";
+import { StaffAccess } from "./access";
+import { ShieldCheck } from "lucide-react";
 import { api, fields } from "./client";
 import { country, Entry } from "./data";
 import { Media } from "./contributions";
@@ -12,6 +13,7 @@ export function Moderation() {
     [busy, set] = useState(false),
     [msg, note] = useState(""),
     [more, next] = useState(false),
+    [canPublish, permit] = useState(false),
     [released, mark] = useState(false);
   async function run(fn: () => Promise<void>) {
     set(true);
@@ -30,6 +32,7 @@ export function Moderation() {
       undefined,
       secret,
     );
+    permit(data.canPublish);
     save(secret);
     choose(status);
     update(before ? [...rows, ...data.rows] : data.rows);
@@ -63,32 +66,12 @@ export function Moderation() {
       </div>
       {msg && <p role="status">{msg}</p>}
       {!key ? (
-        <form
-          method="post"
-          className="keyForm"
-          onSubmit={(e) => {
-            e.preventDefault();
-            const input = String(new FormData(e.currentTarget).get("key"));
-            run(async () => {
-              mark(!!(await api("release"))?.announcement);
-              await load(input, "pending");
-            });
+        <StaffAccess
+          unlock={async (input) => {
+            mark(!!(await api("release"))?.announcement);
+            await load(input, "pending");
           }}
-        >
-          <label>
-            Administrator key
-            <input
-              type="password"
-              autoComplete="current-password"
-              placeholder="Administrator key"
-              name="key"
-              required
-            />
-          </label>
-          <button className="primary" disabled={busy}>
-            <LockKeyhole size={17} /> Sign in
-          </button>
-        </form>
+        />
       ) : (
         <>
           <div className="reviewTabs">
@@ -179,7 +162,7 @@ export function Moderation() {
               Load more
             </button>
           )}
-          {released ? (
+          {!canPublish ? null : released ? (
             <p>Retirement capsule released.</p>
           ) : (
             <details>

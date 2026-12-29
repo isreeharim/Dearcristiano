@@ -134,6 +134,9 @@ export default function Globe({
       y = e.clientY;
       draw();
     };
+    el.onpointercancel = () => {
+      dragging = false;
+    };
     el.onpointerup = (e) => {
       dragging = false;
       if (moved > 4) return;
@@ -176,7 +179,11 @@ export default function Globe({
     return () => {
       focus.current = () => {};
       cancelAnimationFrame(frame);
-      el.onpointerdown = el.onpointermove = el.onpointerup = null;
+      el.onpointercancel =
+        el.onpointerdown =
+        el.onpointermove =
+        el.onpointerup =
+          null;
       renderer.domElement.remove();
       sphere.geometry.dispose();
       sphere.material.dispose();

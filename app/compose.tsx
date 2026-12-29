@@ -217,7 +217,15 @@ export function Consent() {
       <small>
         Use a nickname for privacy. Your passport and deletion controls are tied
         to this browser. Keep its site data. Leave out private details and
-        location metadata.
+        location metadata.{" "}
+        <Link
+          className="textLink"
+          href="/privacy"
+          target="_blank"
+          rel="noopener"
+        >
+          Privacy &amp; controls
+        </Link>
       </small>
       <label className="check">
         <input type="checkbox" name="consent" required />I consent to storage

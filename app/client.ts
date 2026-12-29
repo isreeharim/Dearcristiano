@@ -1,7 +1,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 let client: SupabaseClient;
 const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
-async function headers(admin: string, auth: boolean) {
+async function headers(admin: string, auth: boolean, create = false) {
   const h = new Headers({ "x-tribute": "1" });
   if (admin) h.set("x-admin", admin);
   else if (auth && url && process.env.NEXT_PUBLIC_DIRECT_AUTH === "1") {
@@ -9,9 +9,10 @@ async function headers(admin: string, auth: boolean) {
       url,
       process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!,
     );
+    const existing = (await client.auth.getSession()).data.session;
+    if (!existing && !create) return h;
     const session =
-      (await client.auth.getSession()).data.session ||
-      (await client.auth.signInAnonymously()).data.session;
+      existing || (await client.auth.signInAnonymously()).data.session;
     if (!session) throw Error("Could not start an anonymous session.");
     h.set("Authorization", "Bearer " + session.access_token);
   }
@@ -19,11 +20,18 @@ async function headers(admin: string, auth: boolean) {
 }
 export async function api(mode: string, body?: FormData, admin = "") {
   const res = await fetch("/api?mode=" + mode, {
-    headers: await headers(admin, !!body || mode === "me"),
+    headers: await headers(admin, !!body || mode === "me", !!body),
     method: body ? "POST" : "GET",
     body,
   });
-  const data = await res.json();
+  const data = await res.json().catch(() => null);
+  if (!res.ok && !data?.error)
+    throw Error(
+      res.status === 413
+        ? "Choose a smaller file."
+        : "Service unavailable. Please try again.",
+    );
+
   if (!res.ok) throw Error(data.error || "Please try again.");
   if (client && body?.get("action") === "erase")
     await client.auth.signOut({ scope: "local" });

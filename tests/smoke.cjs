@@ -32,7 +32,7 @@ async function api(mode, params, admin = false, code = 200) {
     "Run against a clean local server only",
   );
   fs.mkdirSync("scratch", { recursive: true });
-  require("node:child_process").execFileSync("ffmpeg", [
+  require("node:child_process").execFileSync(require("ffmpeg-static"), [
     "-loglevel",
     "error",
     "-y",
@@ -42,6 +42,8 @@ async function api(mode, params, admin = false, code = 200) {
     "color=red:s=240x240:d=7",
     "-vcodec",
     "libx264",
+    "-metadata",
+    "comment=remove-this-test-metadata",
     "scratch/test.mp4",
   ]);
   await api("admin", null, false, 403);
@@ -59,13 +61,30 @@ async function api(mode, params, admin = false, code = 200) {
   });
   const media = () =>
     fs
-      .readdirSync(".data")
+      .readdirSync(process.env.LOCAL_DATA_DIR || ".data")
       .filter((f) => /\.(webp|mp4)$/.test(f))
       .sort();
+  let backup;
+  await api("wall&before=invalid", null, false, 400);
+  await api("wall&country=invalid", null, false, 400);
+  await api("user", { ...data, consent: "off" }, false, 400);
   const beforeJoin = media();
   await api("user", { ...data, action: "join", kind: "Photo", file });
   try {
-    assert((await api("me")).fan);
+    const initial = (await api("me")).fan;
+    assert(initial);
+    backup = (await api("user", { action: "backup" })).code;
+    assert(backup.startsWith("DC7-"));
+    await api("user", { action: "recover", code: backup }, false, 409);
+    cookie = "";
+    await api(
+      "user",
+      { action: "recover", code: backup.slice(0, -10) + "abcdefghij" },
+      false,
+      400,
+    );
+    await api("user", { action: "recover", code: backup });
+    assert.equal((await api("me")).fan.id, initial.id);
     assert.deepEqual(media(), beforeJoin);
     await api("user", { ...data, action: "join", kind: "Video" });
     assert.deepEqual((await api("me")).rows, []);
@@ -102,10 +121,27 @@ async function api(mode, params, admin = false, code = 200) {
         type: "video/mp4",
       }),
     });
+    const video = (await api("me")).rows.find((r) => r.kind === "Video");
+    const output = await fetch(url + "/api?mode=media&id=" + video.id, {
+      headers: { cookie },
+    });
+    assert.equal(output.status, 200);
+    assert(
+      !Buffer.from(await output.arrayBuffer()).includes(
+        "remove-this-test-metadata",
+      ),
+    );
+    assert.equal(
+      (await fetch(url + "/api?mode=media&id=" + video.id)).status,
+      404,
+    );
     console.log("Approved letter, signature, capsule, video checks passed");
   } finally {
     await api("user", { action: "erase" });
   }
+  cookie = "";
+  await api("user", { action: "recover", code: backup }, false, 400);
   assert.deepEqual(await api("stats"), base);
+  assert.deepEqual(beforeJoin, media());
   console.log("Deletion confirmed");
 })();

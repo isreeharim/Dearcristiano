@@ -1225,3 +1225,204 @@ nav button:hover {
     gap: 7px;
   }
 }
+.lost {
+  display: flex;
+  min-height: 100svh;
+  flex-direction: column;
+  justify-content: center;
+  align-items: start;
+  padding: 8vw;
+  background:
+    linear-gradient(90deg, #080808 15%, #080808aa),
+    url(/hero.webp) center right/cover;
+}
+.lost h1 {
+  font: 400 clamp(47px, 7vw, 120px)/1.03 var(--title);
+  text-transform: none;
+  margin: 25px 0;
+}
+.lost p {
+  max-width: 42ch;
+  font: 22px/1.4 var(--reading);
+}
+.lost > div {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  flex-wrap: wrap;
+  margin-top: 30px;
+}
+:focus-visible {
+  outline: 3px solid #dfab52;
+  outline-offset: 4px;
+}
+.skip {
+  position: fixed;
+  top: 10px;
+  left: 10px;
+  z-index: 50;
+  background: var(--stock);
+  color: #080808;
+  padding: 14px;
+}
+.skip:not(:focus) {
+  transform: translateY(-200%);
+}
+.skip:focus {
+  color: #080808;
+}
+
+.ticketDesk {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.32fr);
+  grid-template-rows: auto auto;
+  gap: 0 7vw;
+  padding: clamp(80px, 10vw, 205px) 7.5vw;
+  background:
+    radial-gradient(ellipse at 80% 30%, #291c1a, transparent 58%), #0e0c0c;
+  border-block: var(--line);
+  color: var(--stock);
+}
+.ticketHeading {
+  align-self: end;
+}
+.ticketHeading h2 {
+  font: 400 clamp(64px, 7vw, 145px)/0.94 var(--title);
+  margin: 26px 0 38px;
+  letter-spacing: -0.04em;
+}
+.ticketHeading em {
+  color: var(--gold);
+}
+.ticketDisplay {
+  grid-area: 1/2/3/3;
+  align-self: center;
+  min-width: 0;
+}
+.ticketPaper {
+  position: relative;
+  rotate: 3deg;
+  filter: drop-shadow(9px 25px 24px #0009);
+}
+.ticketPaper canvas {
+  width: 100%;
+  height: auto;
+}
+.ticketPaper:after {
+  content: "";
+  background: url(/grain.svg);
+  position: absolute;
+  inset: 0;
+  opacity: 0.35;
+  pointer-events: none;
+}
+.ticketPicker,
+.ticketPicker > div,
+.ticketForm > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.ticketPicker {
+  gap: 1vw;
+  margin-top: 4vw;
+}
+.ticketPicker > div {
+  flex: 1;
+}
+.ticketPicker > div button {
+  font-size: clamp(12px, 1.04vw, 18px);
+  font-weight: 600;
+  padding: 13px 0.35vw;
+  color: #b3aaa4;
+  border-bottom: 2px solid transparent;
+}
+.ticketPicker > div button:is(:hover, [aria-pressed="true"]) {
+  border-bottom-color: var(--red);
+  color: white;
+}
+.ticketForm {
+  align-self: start;
+}
+.ticketForm label {
+  font-size: 17px;
+  font-weight: 600;
+}
+.ticketForm #ticketNote {
+  display: block;
+  width: 100%;
+  color: var(--stock);
+  font:
+    400 clamp(25px, 2.3vw, 46px)/1.3 Caveat,
+    cursive;
+  padding: 7px 0;
+  border: none;
+  border-radius: 0;
+  border-bottom: 1px solid #ffffff60;
+  background: transparent;
+}
+.ticketForm small {
+  display: block;
+  color: #c2b8af;
+  margin-top: 10px;
+}
+.ticketForm > div {
+  margin-top: 28px;
+  gap: 20px;
+  flex-wrap: wrap;
+  justify-content: flex-start;
+  font-size: 14px;
+}
+@media (max-width: 940px) {
+  .ticketDesk {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 65px max(6vw, calc((100vw - 600px) / 2));
+  }
+  .ticketDisplay {
+    grid-area: auto;
+  }
+  .ticketHeading h2 {
+    font-size: clamp(46px, 12vw, 88px);
+  }
+  .ticketPicker {
+    margin: 30px 0;
+  }
+  .ticketPicker .round {
+    height: 36px;
+    width: 32px;
+    min-height: 36px;
+  }
+  .ticketPicker > div button {
+    font-size: clamp(11px, 3vw, 16px);
+  }
+  .ticketForm > div {
+    gap: 16px;
+  }
+  .ticketForm .primary {
+    padding: 0 14px;
+  }
+}
+
+.earthLite {
+  max-width: 480px;
+  padding: 25px 0;
+}
+.earthLite h3 {
+  font: 400 38px var(--title);
+  text-transform: none;
+  margin-bottom: 16px;
+}
+.earthLite button {
+  display: flex;
+  width: 100%;
+  padding: 14px 0;
+  justify-content: space-between;
+  border-block-start: var(--line);
+}
+.earthLite button[aria-pressed="true"] {
+  color: var(--gold);
+}
+.mapCopy .chip {
+  display: flex;
+  margin: 18px 0;
+}

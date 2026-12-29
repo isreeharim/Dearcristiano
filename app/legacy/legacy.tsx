@@ -17,6 +17,7 @@ import {
   Search,
   Trophy,
 } from "lucide-react";
+import { matches as tickets } from "../matches";
 import { scenes } from "../postcards/scenes";
 import { chapters, honours } from "./chapters";
 import { events } from "./events";
@@ -265,6 +266,14 @@ export default function Legacy() {
             <h3>{highlight[1]}</h3>
             <p>{highlight[2]}</p>
             {write(highlight[0])}
+            {tickets.some(([date]) => date === highlight[0]) && (
+              <Link
+                className="ink postcardLink"
+                href={"/#match-" + highlight[0]}
+              >
+                Keep the match ticket <ArrowUpRight size={16} />
+              </Link>
+            )}
             {scene && (
               <Link
                 className="ink postcardLink"

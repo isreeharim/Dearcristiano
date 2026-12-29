@@ -465,7 +465,7 @@ export function Gallery({
   read: Open;
   total?: number;
 }) {
-  const [preview, switchView] = useState(rows.length < 7);
+  const [preview, switchView] = useState(false);
   const [examples, capacity] = useState(100);
   const [search, find] = useState("");
   const [message, notify] = useState("");

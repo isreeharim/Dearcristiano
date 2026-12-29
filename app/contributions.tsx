@@ -17,6 +17,7 @@ import { Entry, country, Profile, countries } from "./data";
 import { api, privateMedia, fields } from "./client";
 import { download } from "./cards";
 import { Keepsakes, SaveMemory, publicPath, clearDevice } from "./keepsakes";
+import { Recovery } from "./access";
 import { Consent, Identity } from "./compose";
 
 export function Media({
@@ -365,6 +366,7 @@ export function Passport({
         )}
       </div>
       {msg && <p role="status">{msg}</p>}
+      <Recovery member={!!fan} reload={reload} />
       {fan && (
         <div className="historyList">
           <h3>My contributions</h3>
@@ -396,6 +398,9 @@ export function Passport({
           </div>
         </div>
       )}
+      <Link className="textLink" href="/#tickets">
+        Make a souvenir match ticket <ArrowUpRight size={16} />
+      </Link>
       <Keepsakes />
     </>
   );
